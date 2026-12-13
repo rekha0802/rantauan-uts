@@ -1,0 +1,186 @@
+{
+  "tested_at": "2026-12-14T06:27:30.474384",
+  "sku": "HJB-154",
+  "stock_before": 39,
+  "stock_after": 36,
+  "orders": [
+    {
+      "id": "fa899930-bb02-4177-9ea2-0b807639f817",
+      "channel": "shopee",
+      "reference": "SHP-E2E-20261214-062718",
+      "status": "berhasil",
+      "created_at": "2026-12-13T23:27:18.952747+00:00",
+      "updated_at": "2026-12-13T23:27:19.165396+00:00",
+      "items": [
+        {
+          "jumlah": 1,
+          "sku": "HJB-154"
+        }
+      ],
+      "inventory": {
+        "data": {
+          "operation_id": "fa899930-bb02-4177-9ea2-0b807639f817",
+          "items": [
+            {
+              "operation_id": "e1411bcf-0231-4965-9853-d8e0521b664e",
+              "sku": "HJB-154",
+              "nama": "Pashmina Plisket Lidi",
+              "variasi": "Ukuran 120 x 75",
+              "harga_satuan": 120000,
+              "jumlah": 1,
+              "subtotal": 120000,
+              "stok_sesudah": 38
+            }
+          ],
+          "jumlah_item": 1,
+          "total": 120000,
+          "waktu": "2026-12-13T23:27:19+00:00"
+        }
+      }
+    },
+    {
+      "id": "4f2a87ee-d4cb-4353-9782-380f19de71b6",
+      "channel": "tiktok",
+      "reference": "TTK-E2E-20261214-062718",
+      "status": "berhasil",
+      "created_at": "2026-12-13T23:27:19.406791+00:00",
+      "updated_at": "2026-12-13T23:27:19.573370+00:00",
+      "items": [
+        {
+          "jumlah": 1,
+          "sku": "HJB-154"
+        }
+      ],
+      "inventory": {
+        "data": {
+          "operation_id": "4f2a87ee-d4cb-4353-9782-380f19de71b6",
+          "items": [
+            {
+              "operation_id": "dd0841d1-f3fa-4757-abe8-2f9067d1cd0f",
+              "sku": "HJB-154",
+              "nama": "Pashmina Plisket Lidi",
+              "variasi": "Ukuran 120 x 75",
+              "harga_satuan": 120000,
+              "jumlah": 1,
+              "subtotal": 120000,
+              "stok_sesudah": 37
+            }
+          ],
+          "jumlah_item": 1,
+          "total": 120000,
+          "waktu": "2026-12-13T23:27:19+00:00"
+        }
+      }
+    },
+    {
+      "id": "a7899588-9659-41e1-9fe2-df05751cc67f",
+      "channel": "web",
+      "reference": "WEB-E2E-20261214-062718",
+      "status": "berhasil",
+      "created_at": "2026-12-13T23:27:19.798136+00:00",
+      "updated_at": "2026-12-13T23:27:20.060087+00:00",
+      "items": [
+        {
+          "jumlah": 1,
+          "sku": "HJB-154"
+        }
+      ],
+      "inventory": {
+        "data": {
+          "operation_id": "a7899588-9659-41e1-9fe2-df05751cc67f",
+          "items": [
+            {
+              "operation_id": "fea24509-2207-46b4-9739-5fe32b92d818",
+              "sku": "HJB-154",
+              "nama": "Pashmina Plisket Lidi",
+              "variasi": "Ukuran 120 x 75",
+              "harga_satuan": 120000,
+              "jumlah": 1,
+              "subtotal": 120000,
+              "stok_sesudah": 36
+            }
+          ],
+          "jumlah_item": 1,
+          "total": 120000,
+          "waktu": "2026-12-13T23:27:20+00:00"
+        }
+      }
+    }
+  ],
+  "reporting": [
+    {
+      "channel": "shopee",
+      "reference": "SHP-E2E-20261214-062718",
+      "order_id": "fa899930-bb02-4177-9ea2-0b807639f817",
+      "items": [
+        {
+          "sku": "HJB-154",
+          "operation_id": "e1411bcf-0231-4965-9853-d8e0521b664e",
+          "status": 200,
+          "result": {
+            "data": {
+              "operation_id": "e1411bcf-0231-4965-9853-d8e0521b664e",
+              "message_id": "e8baed3c-0fc9-43e2-b724-c89550e33f36",
+              "sku": "HJB-154",
+              "jumlah": 1,
+              "terjadi_pada": "2026-12-14T06:27:19+07:00",
+              "dicatat_pada": "2026-12-14T06:27:27+07:00"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "channel": "tiktok",
+      "reference": "TTK-E2E-20261214-062718",
+      "order_id": "4f2a87ee-d4cb-4353-9782-380f19de71b6",
+      "items": [
+        {
+          "sku": "HJB-154",
+          "operation_id": "dd0841d1-f3fa-4757-abe8-2f9067d1cd0f",
+          "status": 200,
+          "result": {
+            "data": {
+              "operation_id": "dd0841d1-f3fa-4757-abe8-2f9067d1cd0f",
+              "message_id": "785f3683-e815-4945-ac6c-50a5cf4f6cc3",
+              "sku": "HJB-154",
+              "jumlah": 1,
+              "terjadi_pada": "2026-12-14T06:27:19+07:00",
+              "dicatat_pada": "2026-12-14T06:27:27+07:00"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "channel": "web",
+      "reference": "WEB-E2E-20261214-062718",
+      "order_id": "a7899588-9659-41e1-9fe2-df05751cc67f",
+      "items": [
+        {
+          "sku": "HJB-154",
+          "operation_id": "fea24509-2207-46b4-9739-5fe32b92d818",
+          "status": 200,
+          "result": {
+            "data": {
+              "operation_id": "fea24509-2207-46b4-9739-5fe32b92d818",
+              "message_id": "1bd99d63-2e45-446b-815b-6e3f9c252198",
+              "sku": "HJB-154",
+              "jumlah": 1,
+              "terjadi_pada": "2026-12-14T06:27:20+07:00",
+              "dicatat_pada": "2026-12-14T06:27:28+07:00"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "security": {
+    "without_token": 401,
+    "admin_submit": 403,
+    "kasir_reporting": 403,
+    "insufficient_stock": 409
+  },
+  "replay_each_channel": "passed: stok berkurang hanya 3 untuk 3 pesanan; 3 replay tanpa potongan baru",
+  "relay": "3 pesan terkirim."
+}

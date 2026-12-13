@@ -1,9 +1,10 @@
-# Rantau.an Hijab — Checkpoint 2 dan proyek akhir
+# Rantau.an Hijab — integrasi tiga layanan
 
 Proyek kelompok Integrasi Sistem dan Komputasi Awan, RNER Project.
 Dokumentasi diperbarui 14 Desember 2026.
 
-Mulai dari [panduan CP2: instalasi, akun, UI, API, dan demo](docs/CHECKPOINT_2.md).
+Mulai dari [panduan Channel Service](channel-service/README.md) untuk alur tiga layanan.
+Setup Inventory dan Reporting tetap mengikuti [panduan CP2](docs/CHECKPOINT_2.md).
 Dokumen bukti CP1 tetap disimpan sebagai riwayat; tanggal dan hasilnya tidak dianggap pengujian ulang CP2.
 
 ## Tujuan dan ruang lingkup
@@ -12,7 +13,8 @@ Rancangan sistem membantu menggabungkan data pesanan marketplace dengan
 pencatatan persediaan melalui impor file manual. Shopee dan TikTok Shop
 direncanakan memiliki adapter masing-masing menuju format internal yang sama.
 
-Saat ini **Inventory dan Reporting sudah berjalan**, termasuk login JWT, role admin/kasir,
+Saat ini **Channel, Inventory dan Reporting sudah berjalan**. Channel menangani pesanan simulasi
+Shopee, TikTok Shop dan Web Rantauan melalui API Inventory. Fitur yang tersedia termasuk login JWT, role admin/kasir,
 UI kasir dengan keranjang, pengelolaan produk dan stok, serta buku transaksi admin.
 Import Service masih direncanakan. Tidak ada integrasi langsung API marketplace atau pembaruan
 stok Seller Center secara otomatis.
@@ -32,6 +34,7 @@ rantauan-uts/
 ├── docs/
 │   ├── arsitektur.md
 │   └── SETUP.md
+├── channel-service/  # UI/API channel dan database pesanan mandiri
 ├── inventory-service/
 │   ├── openapi.yaml
 │   ├── .spectral.yaml
@@ -51,13 +54,15 @@ rantauan-uts/
 
 | Layanan | Tanggung jawab | Status |
 |---|---|---|
-| Import | Parser file, validasi, mapping produk, deduplikasi dan ringkasan impor | Direncanakan |
+| Channel | UI/API pesanan Shopee, TikTok Shop dan Web; database mandiri; penerusan idempoten ke Inventory | Berjalan |
+| Import | Parser file marketplace dan mapping impor otomatis | Direncanakan |
 | Inventory | Login JWT, role, UI, produk, stok, checkout idempoten dan Outbox | Berjalan |
 | Sales Reporting | Consumer, inbox dan jurnal kuantitas penjualan | Berjalan |
 
-Inventory dan Reporting mempunyai database masing-masing. Command Monitoring
-berada dalam proyek Reporting sebagai subscriber demonstrasi, bukan layanan
-aplikasi ketiga yang berdiri sendiri.
+Channel, Inventory dan Reporting mempunyai database masing-masing.
+Channel memakai SQLite persisten; Inventory dan Reporting memakai MySQL terpisah. Command Monitoring
+berada dalam proyek Reporting sebagai subscriber demonstrasi. Layanan ketiga
+yang berdiri sendiri adalah Channel Service, bukan broker atau Monitoring.
 
 REST dari Postman, curl atau Swagger menuju Inventory sudah berjalan. REST Import ke Inventory
 masih direncanakan. Jalur asinkron yang berjalan:
@@ -72,6 +77,8 @@ Reporting dapat tertinggal sampai event diproses. Broker mati tidak otomatis
 membatalkan perubahan stok yang sah; event menunggu di Outbox untuk dikirim ulang.
 
 ## Teknologi
+
+Channel Service menggunakan Python 3.13 standard library, SQLite dan Docker Compose; tidak memerlukan paket pip.
 
 Laravel 13, runtime Sail PHP 8.5, MySQL 8.4, RabbitMQ 4.3 Management,
 php-amqplib seri 3.7, OpenAPI 3.1, Spectral dan Swagger UI.
@@ -129,6 +136,7 @@ proses aktif; pengujian urutan tidak membuktikan urutan global banyak proses.
 
 | Komponen | Alamat/port host |
 |---|---|
+| Channel Service | http://localhost:8002 |
 | Inventory | http://localhost:8000 |
 | API daftar produk | http://localhost:8000/api/v1/produk |
 | Reporting, halaman Laravel | http://localhost:8001 |
@@ -139,6 +147,25 @@ proses aktif; pengujian urutan tidak membuktikan urutan global banyak proses.
 | Swagger UI, bila dijalankan | http://localhost:8082 |
 
 Password, JWT_SECRET dan APP_KEY disimpan dalam .env lokal. Langkah pembuatan akun demo dan seeder ada pada [panduan CP2](docs/CHECKPOINT_2.md).
+
+## Alur tiga layanan
+
+```text
+UI channel Shopee / TikTok Shop / Web Rantauan
+  → Channel Service :8002 (database pesanan sendiri)
+  → REST + Bearer JWT → Inventory :8000 (stok + checkout + Outbox)
+  → relay → RabbitMQ → Reporting :8001 (inbox + jurnal)
+  → admin memeriksa jurnal melalui UI/API
+```
+
+Pesanan channel dibuat dalam UI/API simulasi. Ini integrasi layanan aplikasi yang benar-benar
+berkomunikasi, bukan koneksi langsung ke platform Shopee/TikTok Shop.
+
+## Bukti tiga layanan terbaru
+
+[Uji integrasi nyata tiga channel](docs/BUKTI_CHANNEL_3_LAYANAN.md): stok 39 → 36,
+tiga replay tidak memotong stok lagi, dan tiga jurnal diterima Reporting.
+Channel lulus 24 tes pada container Python 3.13.18.
 
 ## Hasil CP2 terbaru
 
@@ -246,7 +273,8 @@ Hasil review kontrak anggota lain dan durasi latihan utuh belum dicatat di sini.
 Uji instalasi pada komputer anggota lain belum termasuk bukti yang tersedia.
 
 Login, UI kasir dan dashboard pengelolaan admin sudah diimplementasikan.
-Import Service dan deployment cloud/cluster belum diimplementasikan.
+Channel Service sudah diimplementasikan sebagai layanan ketiga.
+Import file otomatis, koneksi API marketplace asli dan deployment cloud/cluster belum diimplementasikan.
 Lingkup berikutnya harus mengikuti instruksi dosen yang tersedia; dokumen ini
 tidak mengklaim semua ketentuan UAS sudah diketahui atau selesai.
 

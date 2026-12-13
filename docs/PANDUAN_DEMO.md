@@ -1,5 +1,8 @@
 # Panduan Demo Checkpoint 1 — RENR Project
 
+> Pembaruan 14 Desember 2026: proyek sekarang memiliki Channel, Inventory dan Reporting. Lihat [Channel Service](../channel-service/README.md) dan [bukti integrasi](BUKTI_CHANNEL_3_LAYANAN.md). Petunjuk/bukti CP1 di bawah tetap merupakan arsip tahap awal.
+
+
 Target sekitar empat menit, mengikuti P07. Semua transaksi menggunakan data sintetis.
 Langkah API dan event sudah dicoba secara bertahap; durasi seluruh demo dalam satu sesi belum diukur.
 

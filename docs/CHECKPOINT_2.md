@@ -1,5 +1,7 @@
 # Checkpoint 2 — autentikasi dan UI Rantau.an Hijab
 
+> Dokumen ini mempertahankan cakupan CP2. Pengembangan final sudah menambahkan **Channel Service** sebagai aplikasi ketiga; lihat [panduan Channel](../channel-service/README.md) dan [bukti tiga layanan](BUKTI_CHANNEL_3_LAYANAN.md).
+
 Diperbarui 14 Desember 2026. Kode pada repository ini mencakup perkembangan CP2 dan UI proyek akhir. Bukti CP1 di dokumen lama tetap menjadi arsip dengan tanggal pengujiannya sendiri.
 
 ## Komponen yang tersedia

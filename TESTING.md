@@ -1,5 +1,8 @@
 # Hasil Pengujian Checkpoint 1
 
+> Pembaruan 14 Desember 2026: proyek sekarang memiliki Channel, Inventory dan Reporting. Lihat [Channel Service](channel-service/README.md) dan [bukti integrasi](docs/BUKTI_CHANNEL_3_LAYANAN.md). Petunjuk/bukti CP1 di bawah tetap merupakan arsip tahap awal.
+
+
 Diperbarui 27 Oktober 2026. Semua transaksi demonstrasi sintetis.
 Hasil di bawah berasal dari output terminal dan RabbitMQ selama pengerjaan.
 Ini bukan pengujian menggunakan transaksi atau stok nyata owner.

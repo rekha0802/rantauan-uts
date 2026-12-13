@@ -1,5 +1,8 @@
 # Menjalankan proyek dari nol
 
+> Pembaruan 14 Desember 2026: proyek sekarang memiliki Channel, Inventory dan Reporting. Lihat [Channel Service](../channel-service/README.md) dan [bukti integrasi](BUKTI_CHANNEL_3_LAYANAN.md). Petunjuk/bukti CP1 di bawah tetap merupakan arsip tahap awal.
+
+
 Untuk fitur login, akun demo, katalog, checkout dan UI terbaru, lanjutkan dengan [panduan CP2](CHECKPOINT_2.md).
 
 Panduan untuk checkout baru pada Ubuntu WSL2. Untuk lingkungan yang sudah

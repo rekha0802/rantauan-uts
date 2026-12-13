@@ -1,0 +1,450 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Channel Service Rantau.an Hijab",
+    "version": "1.0.0",
+    "description": "Layanan ketiga dengan database pesanan terpisah. Simulasi channel Shopee, TikTok Shop dan Web; tidak terhubung ke API marketplace asli. Otentikasi didelegasikan ke Inventory. Respons status menunggu dapat diulang dengan nomor sama tanpa menggandakan stok.",
+    "contact": {
+      "name": "RNER Project",
+      "url": "https://github.com/rekha0802/rantauan-uts"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8002"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Liveness Channel Service",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Proses Channel hidup; bukan pemeriksaan dependency"
+          }
+        },
+        "tags": [
+          "Sistem"
+        ],
+        "description": "Menunjukkan proses Channel hidup, tidak memeriksa kesiapan Inventory atau Reporting."
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "summary": "Login akun tim",
+        "operationId": "login_akun_tim",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "403": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "503": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "400": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "409": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "422": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "429": {
+            "description": "Terlalu banyak percobaan login"
+          },
+          "413": {
+            "description": "Request melebihi 64 KiB"
+          },
+          "415": {
+            "description": "Content-Type harus application/json"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Autentikasi"
+        ],
+        "description": "Meneruskan username/password ke Inventory dan mengembalikan JWT. Password/token tidak disimpan di database Channel. Pembatasan login Inventory berlaku."
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "summary": "Identitas pengguna",
+        "operationId": "identitas_pengguna",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "403": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "503": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          }
+        },
+        "tags": [
+          "Autentikasi"
+        ],
+        "description": "Memvalidasi Bearer token melalui auth/me Inventory dan mengembalikan identitas serta role."
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "summary": "Logout dan cabut token",
+        "operationId": "logout_dan_cabut_token",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "403": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "503": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "413": {
+            "description": "Request melebihi 64 KiB"
+          },
+          "415": {
+            "description": "Content-Type harus application/json"
+          }
+        },
+        "tags": [
+          "Autentikasi"
+        ],
+        "description": "Mencabut token melalui Inventory. UI menghapus token sesi dan informasi pesanan dari tampilan."
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "summary": "Katalog dari Inventory",
+        "operationId": "katalog_dari_inventory",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "403": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "503": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          }
+        },
+        "tags": [
+          "Katalog"
+        ],
+        "description": "Membaca SKU, nama, variasi, harga dan stok aktif langsung dari Inventory; tidak memiliki salinan stok sendiri."
+      }
+    },
+    "/api/v1/orders": {
+      "get": {
+        "summary": "Daftar pesanan channel",
+        "operationId": "daftar_pesanan_channel",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "403": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "503": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "404": {
+            "description": "Pesanan atau produk tidak ditemukan"
+          }
+        },
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "shopee",
+                "tiktok",
+                "web"
+              ]
+            }
+          }
+        ],
+        "tags": [
+          "Pesanan"
+        ],
+        "description": "GET menampilkan maksimal 100 pesanan terbaru sesuai channel dan hak akun. POST khusus kasir: menyimpan pesanan sebelum memanggil checkout Inventory. Kombinasi channel dan reference unik; nomor sama dengan isi berbeda ditolak 409. Status menunggu dapat dicoba ulang dengan nomor dan isi yang sama. HTTP 200 replay tidak membuat potongan stok baru."
+      },
+      "post": {
+        "summary": "Kirim pesanan kasir",
+        "operationId": "kirim_pesanan_kasir",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "403": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "503": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "400": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "409": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "422": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "404": {
+            "description": "Pesanan atau produk tidak ditemukan"
+          },
+          "413": {
+            "description": "Request melebihi 64 KiB"
+          },
+          "415": {
+            "description": "Content-Type harus application/json"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "channel",
+                  "reference",
+                  "items"
+                ],
+                "properties": {
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "shopee",
+                      "tiktok",
+                      "web"
+                    ]
+                  },
+                  "reference": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{2,63}$"
+                  },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "sku",
+                        "jumlah"
+                      ],
+                      "properties": {
+                        "sku": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}-[0-9]{3}$"
+                        },
+                        "jumlah": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Pesanan"
+        ],
+        "description": "GET menampilkan maksimal 100 pesanan terbaru sesuai channel dan hak akun. POST khusus kasir: menyimpan pesanan sebelum memanggil checkout Inventory. Kombinasi channel dan reference unik; nomor sama dengan isi berbeda ditolak 409. Status menunggu dapat dicoba ulang dengan nomor dan isi yang sama. HTTP 200 replay tidak membuat potongan stok baru."
+      }
+    },
+    "/api/v1/orders/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Detail pesanan",
+        "operationId": "detail_pesanan",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "403": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "503": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "404": {
+            "description": "Pesanan atau produk tidak ditemukan"
+          }
+        },
+        "tags": [
+          "Pesanan"
+        ],
+        "description": "Mengembalikan status pesanan dan hasil Inventory. Hanya admin atau kasir pemilik pesanan yang dapat membaca."
+      }
+    },
+    "/api/v1/orders/{id}/reporting": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Periksa penerimaan jurnal admin",
+        "operationId": "periksa_penerimaan_jurnal_admin",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "403": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "503": {
+            "description": "Permintaan ditolak atau layanan tujuan tidak tersedia"
+          },
+          "404": {
+            "description": "Pesanan atau produk tidak ditemukan"
+          }
+        },
+        "tags": [
+          "Pesanan"
+        ],
+        "description": "Khusus admin. Memeriksa jurnal setiap operation_id item melalui API Reporting. HTTP 200 berarti pemeriksaan selesai; field complete hanya true jika seluruh item ditemukan. Item yang belum tercatat tetap menunjukkan status 404, atau 503 bila layanan belum tersedia."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Sistem",
+      "description": "Kesehatan proses"
+    },
+    {
+      "name": "Autentikasi",
+      "description": "Login dan identitas melalui Inventory"
+    },
+    {
+      "name": "Katalog",
+      "description": "Katalog bersama dari Inventory"
+    },
+    {
+      "name": "Pesanan",
+      "description": "Penerimaan dan penelusuran pesanan channel"
+    }
+  ]
+}
