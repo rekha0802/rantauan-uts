@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Produk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\DenganAdmin;
 use Tests\TestCase;
 
 class DetailProdukApiTest extends TestCase
 {
+    use DenganAdmin;
     use RefreshDatabase;
 
     public function test_produk_yang_ada_mengembalikan_200(): void

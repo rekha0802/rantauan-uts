@@ -1,7 +1,10 @@
-# Rantau.an Hijab — Checkpoint 1
+# Rantau.an Hijab — Checkpoint 2 dan proyek akhir
 
-Proyek kelompok Integrasi Sistem dan Komputasi Awan, RENR Project.
-Dokumentasi diperbarui 1 November 2026.
+Proyek kelompok Integrasi Sistem dan Komputasi Awan, RNER Project.
+Dokumentasi diperbarui 14 Desember 2026.
+
+Mulai dari [panduan CP2: instalasi, akun, UI, API, dan demo](docs/CHECKPOINT_2.md).
+Dokumen bukti CP1 tetap disimpan sebagai riwayat; tanggal dan hasilnya tidak dianggap pengujian ulang CP2.
 
 ## Tujuan dan ruang lingkup
 
@@ -9,11 +12,14 @@ Rancangan sistem membantu menggabungkan data pesanan marketplace dengan
 pencatatan persediaan melalui impor file manual. Shopee dan TikTok Shop
 direncanakan memiliki adapter masing-masing menuju format internal yang sama.
 
-Saat ini **Inventory dan Reporting sudah berjalan**. Import Service dan dashboard
-admin belum dibuat. Tidak ada integrasi langsung API marketplace atau pembaruan
+Saat ini **Inventory dan Reporting sudah berjalan**, termasuk login JWT, role admin/kasir,
+UI kasir dengan keranjang, pengelolaan produk dan stok, serta buku transaksi admin.
+Import Service masih direncanakan. Tidak ada integrasi langsung API marketplace atau pembaruan
 stok Seller Center secara otomatis.
 
-Semua transaksi pengembangan dan demonstrasi menggunakan data sintetis.
+Transaksi demonstrasi memakai stok simulasi. Katalog demo berisi sepuluh nama,
+variasi dan harga produk yang diambil dari ekspor katalog pesanan; data pelanggan
+dan file pesanan mentah tidak disertakan.
 Data owner Shopee telah dianalisis secara lokal dan terbatas. Data owner TikTok
 belum tersedia. Stok simulasi bukan stok fisik owner dan rekap kuantitas belum
 merupakan laporan omzet usaha.
@@ -46,7 +52,7 @@ rantauan-uts/
 | Layanan | Tanggung jawab | Status |
 |---|---|---|
 | Import | Parser file, validasi, mapping produk, deduplikasi dan ringkasan impor | Direncanakan |
-| Inventory | Produk, stok, idempotensi operasi REST dan Outbox | Berjalan |
+| Inventory | Login JWT, role, UI, produk, stok, checkout idempoten dan Outbox | Berjalan |
 | Sales Reporting | Consumer, inbox dan jurnal kuantitas penjualan | Berjalan |
 
 Inventory dan Reporting mempunyai database masing-masing. Command Monitoring
@@ -132,11 +138,18 @@ proses aktif; pengujian urutan tidak membuktikan urutan global banyak proses.
 | MySQL Reporting | 3310 |
 | Swagger UI, bila dijalankan | http://localhost:8082 |
 
-Password dan APP_KEY disimpan dalam .env lokal dan tidak dicantumkan di README.
+Password, JWT_SECRET dan APP_KEY disimpan dalam .env lokal. Langkah pembuatan akun demo dan seeder ada pada [panduan CP2](docs/CHECKPOINT_2.md).
+
+## Hasil CP2 terbaru
+
+Pengujian ulang 14 Desember 2026: Inventory **66 tes / 356 assertions**, Reporting
+**16 tes / 39 assertions**, semuanya lulus. OpenAPI 0.6.0 lolos Spectral tanpa error.
+Lihat [fitur, setup dan demo CP2](docs/CHECKPOINT_2.md) serta
+[diagram alur end-to-end](docs/alur-end-to-end.pdf).
 
 ## API dan kontrak
 
-[OpenAPI Inventory](inventory-service/openapi.yaml), versi dokumentasi 0.4.0.
+[OpenAPI Inventory](inventory-service/openapi.yaml), versi dokumentasi 0.6.0. Lihat kontrak untuk login, checkout, edit dan nonaktif produk.
 
 | Operasi | Hasil utama |
 |---|---|
@@ -175,7 +188,7 @@ cd ~/rantauan-uts/reporting-service
 ./vendor/bin/sail artisan test
 ~~~
 
-Hasil terakhir yang tercatat dalam pengerjaan, bukan janji hasil mesin baru:
+Hasil di bawah adalah arsip CP1. Hasil pemeriksaan CP2 terbaru ada di [panduan CP2](docs/CHECKPOINT_2.md):
 
 - Inventory: 29 passed, 179 assertions.
 - Reporting: 7 passed, 14 assertions.
@@ -199,7 +212,7 @@ tercatat; tampilnya Swagger dan lulus lint tidak menggantikan review manusia.
 ## Kelompok dan pembagian tugas
 
 Kelompok telah menetapkan pembagian tanggung jawab berikut.
-Penugasan mencakup pekerjaan Checkpoint 1 dan rancangan pengembangan selanjutnya.
+Penugasan mencakup CP1, autentikasi/UI CP2, dan dokumentasi proyek akhir.
 
 | Anggota | Tanggung jawab |
 |---|---|
@@ -232,7 +245,8 @@ Gunakan data sintetis dan identitas operasi baru untuk transaksi baru.
 Hasil review kontrak anggota lain dan durasi latihan utuh belum dicatat di sini.
 Uji instalasi pada komputer anggota lain belum termasuk bukti yang tersedia.
 
-Import, dashboard, autentikasi dan deployment cluster belum diimplementasikan.
+Login, UI kasir dan dashboard pengelolaan admin sudah diimplementasikan.
+Import Service dan deployment cloud/cluster belum diimplementasikan.
 Lingkup berikutnya harus mengikuti instruksi dosen yang tersedia; dokumen ini
 tidak mengklaim semua ketentuan UAS sudah diketahui atau selesai.
 

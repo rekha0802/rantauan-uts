@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Produk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\DenganAdmin;
 use Tests\TestCase;
 
 class ArahStokApiTest extends TestCase
 {
+    use DenganAdmin;
     use RefreshDatabase;
 
     private function produkContoh(): Produk
@@ -22,6 +24,8 @@ class ArahStokApiTest extends TestCase
 
     public function test_penjualan_positif_ditolak_tanpa_efek(): void
     {
+        $this->pakaiRole('kasir');
+
         $produk = $this->produkContoh();
 
         $this->postJson(

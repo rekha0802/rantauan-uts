@@ -1,0 +1,4 @@
+
+
+# PDF merupakan dokumen biner, bukan source teks.
+*.pdf binary

@@ -1,5 +1,7 @@
 # Menjalankan proyek dari nol
 
+Untuk fitur login, akun demo, katalog, checkout dan UI terbaru, lanjutkan dengan [panduan CP2](CHECKPOINT_2.md).
+
 Panduan untuk checkout baru pada Ubuntu WSL2. Untuk lingkungan yang sudah
 berjalan, gunakan bagian Menjalankan lingkungan yang sudah terpasang di README.
 Mengubah template tidak memerlukan mengganti .env aktif yang sudah berfungsi.

@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Produk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\DenganKasir;
 use Tests\TestCase;
 
 class KontrakStokApiTest extends TestCase
 {
+    use DenganKasir;
     use RefreshDatabase;
 
     public function test_penyesuaian_sku_tidak_ada_menghasilkan_404(): void

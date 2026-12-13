@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Produk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\DenganKasir;
 use Tests\TestCase;
 
 class StokApiTest extends TestCase
 {
+    use DenganKasir;
     use RefreshDatabase;
 
     private function produkContoh(): Produk

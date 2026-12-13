@@ -1,0 +1,1 @@
+<a class="brand-lockup" href="/kasir" aria-label="Rantau.an Hijab"><span class="brand-mark"><img src="/brand/rantauan-mark.svg" alt="Logo Rantau.an"></span><span class="brand-name">rantau.an<small>HIJAB</small></span></a>

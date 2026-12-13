@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\DenganAdmin;
 use Tests\TestCase;
 
 class TambahProdukApiTest extends TestCase
 {
+    use DenganAdmin;
     use RefreshDatabase;
 
     public function test_produk_baru_mengembalikan_201_dan_location(): void

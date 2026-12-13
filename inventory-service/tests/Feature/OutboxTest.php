@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Models\Outbox;
 use App\Models\Produk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\DenganKasir;
 use Tests\TestCase;
 
 class OutboxTest extends TestCase
 {
+    use DenganKasir;
     use RefreshDatabase;
 
     private function produkContoh(): Produk

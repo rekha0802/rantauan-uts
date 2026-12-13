@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Events\StokDisesuaikan;
 use App\Http\Controllers\Controller;
 use App\Http\Problem;
 use App\Http\Requests\PenyesuaianStokRequest;
 use App\Http\Resources\ProdukResource;
+use App\Models\Outbox;
 use App\Models\Produk;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -18,6 +20,8 @@ class StokController extends Controller
         PenyesuaianStokRequest $request,
         Produk $produk,
     ) {
+        abort_unless($produk->aktif, 404);
+
         $input = $request->validated();
         $operationId = strtolower($input['operation_id']);
         $perubahan = (int) $input['perubahan'];
@@ -52,6 +56,12 @@ class StokController extends Controller
                     );
                 }
 
+                abort_unless($terkini->aktif, 404);
+
+                if (! $terkini->stok_terverifikasi && $request->input('alasan') === 'penjualan') {
+                    $this->konflik($request, 'stok-belum-diisi', 'Stok produk belum diisi. Minta admin mengisi stok sebelum melakukan penjualan.');
+                }
+
                 if ($terkini->stok + $perubahan < 0) {
                     $this->konflik(
                         $request,
@@ -61,10 +71,15 @@ class StokController extends Controller
                 }
 
                 $terkini->increment('stok', $perubahan);
+
+                if ($request->input('alasan') === 'restok') {
+                    $terkini->stok_terverifikasi = true;
+                    $terkini->save();
+                }
                 $terkini->refresh();
 
-                \App\Models\Outbox::catat(
-                    new \App\Events\StokDisesuaikan(
+                Outbox::catat(
+                    new StokDisesuaikan(
                         operationId: $operationId,
                         sku: $terkini->sku,
                         perubahan: $perubahan,

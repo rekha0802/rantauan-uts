@@ -1,80 +1,39 @@
 openapi: 3.1.0
 info:
   title: Inventory Service Rantau.an Hijab
-  version: 0.4.0
-  description: 'Dokumentasi API Inventory yang sudah diimplementasikan oleh RENR Project.
-
-    Data pengujian seluruhnya sintetis. Import file owner, mapping otomatis, pembatalan/retur dan pendapatan belum
-    diimplementasikan.
-
-
-    ## Fitur yang dapat diuji
-
-    | Fitur | Buka operasi | Masukan / hasil |
-
-    |---|---|---|
-
-    | Daftar dan urutan SKU | GET /v1/produk | Tanpa limit: seluruh produk, urut SKU |
-
-    | Limit produk | GET /v1/produk > Parameters | limit=1 membatasi hasil; 1–100 valid |
-
-    | Detail berdasarkan SKU | GET /v1/produk/{sku} | SKU tersedia 200, tidak ada 404 |
-
-    | Pembuatan dan SKU unik | POST /v1/produk | 201 + Location; format/duplikat 422 |
-
-    | Penjualan, restok, koreksi | POST /v1/produk/{sku}/penyesuaian-stok | Pilih contoh pada Request body |
-
-    | Validasi arah dan field | POST penyesuaian stok | 422, Problem Details |
-
-    | Stok tidak cukup | POST penyesuaian stok | 409 tanpa perubahan stok/event |
-
-    | Retry dan konflik ID | POST penyesuaian stok | Isi sama 200 snapshot lama; isi berbeda 409 |
-
-
-    Klik nama operasi, lalu **Try it out**. Parameter limit dan SKU berada di **Parameters**, bukan endpoint terpisah.
-
-    Contoh respons di bagian Responses adalah dokumentasi, bukan bukti bahwa request sudah dijalankan.
-
-    Gunakan UUID baru untuk operasi baru dan UUID yang tetap untuk retry. Contoh waktu/stok bukan keadaan database
-    saat ini.
-
-
-    ## Integrasi asinkron yang sudah dibuat
-
-    Perubahan stok, ledger dan Outbox disimpan dalam satu transaksi. Relay outbox:relay mengirim StokDisesuaikan
-
-    ke rantauan.events dengan routing key stok.penjualan.v1, stok.restok.v1 atau stok.koreksi.v1.
-
-    Reporting menerima penjualan pada reporting.penjualan; Monitoring memakai monitoring.stok (stok.*.v1).
-
-    Reporting commit inbox/jurnal sebelum ack, melewati duplikat, dan mengalihkan payload invalid ke reporting.penjualan.dlq.
-
-    Monitoring adalah command dalam Reporting, bukan layanan ketiga. Monitoring tidak memiliki DLQ.
-
-    Broker gagal: event tetap tertunda di Outbox. Pesan dapat berulang, sehingga consumer idempoten.
-
-    Perintah relay/consumer, broker mati dan DLQ diuji dari terminal/RabbitMQ, bukan endpoint HTTP tambahan.
-
-
-    ## Dokumen bukti
-
-    [Matriks dan langkah uji lengkap](https://github.com/rekha0802/rantauan-uts/blob/master/docs/BUKTI_PENGUJIAN_LENGKAP.md)
-
-
-    [Test Inventory](https://github.com/rekha0802/rantauan-uts/tree/master/inventory-service/tests)
-
-
-    [Kontrak event](https://github.com/rekha0802/rantauan-uts/blob/master/inventory-service/docs/kontrak-event.md)
-
-    '
+  version: 0.6.0
+  description: "\nAPI Rantau.an Hijab untuk Checkpoint 2.\n\n## Cara menggunakan Swagger\n\
+    1. Jalankan POST /v1/auth/login dengan username dan password.\n2. Salin nilai\
+    \ access_token dari respons.\n3. Klik Authorize dan tempel token tanpa kata Bearer.\n\
+    4. Jalankan endpoint sesuai role.\n\nAkun demo:\n- kasir / 123456: membaca produk,\
+    \ penjualan, dan checkout.\n- admin / 123456: membaca produk, tambah produk, restok,\n\
+    \  koreksi stok, dan buku transaksi.\n- Admin tidak diizinkan melakukan penjualan\
+    \ atau checkout.\n\nToken berlaku 900 detik. Logout mencabut token.\nTanpa token\
+    \ atau token tidak valid menghasilkan 401.\nRole tanpa izin menghasilkan 403.\n\
+    \nKatalog demo memakai 10 produk dari ekspor Shopee.\nNama, variasi, dan harga\
+    \ mengikuti sumber; angka stok bertanda\nstok_simulasi adalah stok demo, bukan\
+    \ persediaan nyata mitra.\n\nCheckout memproses seluruh isi keranjang dalam satu\
+    \ transaksi database.\nJika satu produk gagal, seluruh checkout dibatalkan.\n\
+    Gunakan operation_id baru untuk checkout baru.\nGunakan ID dan isi yang sama ketika\
+    \ mengulang checkout.\n\nInventory menyimpan perubahan stok, ledger, dan Outbox.\n\
+    Relay mengirim event ke RabbitMQ; Reporting mencatat penjualan.\nSetiap produk\
+    \ checkout menjadi satu baris jurnal Reporting.\nReporting menggunakan server\
+    \ localhost:8001/api.\nImpor pesanan marketplace otomatis dan adapter TikTok belum\
+    \ dibuat.\n\nContoh stok dan waktu pada dokumentasi bukan keadaan database terkini.\n"
   contact:
     name: RENR Project
 servers:
 - url: http://localhost:8000/api
-  description: Lingkungan lokal Laravel Sail
+  description: Inventory
 tags:
+- name: Autentikasi
+  description: Login, identitas, dan logout
 - name: Produk
-  description: Pengelolaan produk dan stok internal
+  description: Katalog serta pengelolaan stok
+- name: Checkout
+  description: Keranjang belanja khusus kasir
+- name: Reporting
+  description: Buku transaksi khusus admin
 paths:
   /v1/produk:
     get:
@@ -82,31 +41,13 @@ paths:
       - Produk
       operationId: daftarProduk
       summary: Daftar produk dan limit (1–100), urut SKU
-      description: 'Produk diurutkan berdasarkan SKU.
-
-        Tanpa parameter limit, seluruh produk ditampilkan.
-
-        Jika diberikan, limit harus integer antara 1 dan 100.
-
-
-
-        **Langkah:** Try it out → isi limit=1 → Execute. Produk tetap diurutkan menurut SKU.
-
-        Limit membatasi jumlah hasil, bukan halaman/pagination, filter SKU, atau total stok.
-
-        Kosongkan parameter untuk daftar lengkap. Nilai 0, 101, negatif, pecahan, teks atau kosong yang dikirim
-        ditolak 422.
-
-        Swagger dapat memblokir nilai invalid sebelum HTTP terkirim. Gunakan curl pada dokumen bukti untuk menguji
-        validasi backend.
-
-        Test: LimitProdukApiTest (3 skenario) dan ProdukApiTest.'
+      description: Admin dan kasir. Hanya produk aktif, urut SKU. Limit opsional 1–100.
       parameters:
       - name: limit
         in: query
         required: false
-        description: 'Opsional. Integer 1–100. Tanpa parameter: semua produk. Ini batas jumlah hasil, bukan endpoint
-          baru.'
+        description: 'Opsional. Integer 1–100. Tanpa parameter: semua produk. Ini
+          batas jumlah hasil, bukan endpoint baru.'
         schema:
           type: integer
           minimum: 1
@@ -155,22 +96,19 @@ paths:
                   $ref: '#/components/examples/LimitBesar'
                 limitTeks:
                   $ref: '#/components/examples/LimitTeks'
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+        '403':
+          $ref: '#/components/responses/AksesDitolak'
+      security:
+      - bearerJWT: []
     post:
       tags:
       - Produk
       operationId: tambahProduk
       summary: Membuat produk internal
-      description: "SKU harus unik. SKU, nama, dan harga wajib diisi.\nStok bernilai 0 jika tidak dikirim.\nData\
-        \ tidak valid atau SKU yang sudah digunakan menghasilkan 422.\n\n\nSKU internal format tiga huruf kapital,\
-        \ tanda minus, tiga digit (contoh HJB-001).\nNama 1–120 karakter. Harga integer >=0 (rupiah master simulasi,\
-        \ bukan omzet). Stok integer >=0 dan default 0.\nPilih contoh request di bawah. Gunakan SKU baru untuk 201;\
-        \ request yang sama dikirim lagi ditolak 422.\nContoh invalid bukan kontrak input yang diterima; Swagger\
-        \ bisa menolak sebelum request terkirim.\nTest: TambahProdukApiTest. Harga transaksi owner, autentikasi\
-        \ dan update/hapus produk tidak termasuk endpoint ini.\n\n## Skenario penolakan 422\nContoh berikut sengaja\
-        \ invalid untuk uji negatif. Edit Request body secara manual. Jika UI memblokir, gunakan curl/test pada\
-        \ dokumen bukti.\n\n### Uji invalid: nama wajib, 422\n```json\n{\n  \"sku\": \"HJB-003\",\n  \"harga\":\
-        \ 45000\n}\n```\n\n### Uji invalid: format SKU salah, 422\n```json\n{\n  \"sku\": \"hjb1\",\n  \"nama\"\
-        : \"Produk Simulasi\",\n  \"harga\": 45000\n}\n```"
+      description: Khusus admin. Membuat produk dengan SKU unik. Nama maksimal 255
+        karakter. Stok awal default 0. Kasir mendapat 403.
       requestBody:
         required: true
         content:
@@ -219,28 +157,25 @@ paths:
                   $ref: '#/components/examples/SkuDuplikat'
                 skuFormat:
                   $ref: '#/components/examples/SkuFormat'
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+        '403':
+          $ref: '#/components/responses/AksesDitolak'
+      security:
+      - bearerJWT: []
   /v1/produk/{sku}:
     get:
       tags:
       - Produk
       operationId: detailProduk
       summary: Detail produk berdasarkan SKU internal
-      description: 'Isi Parameters > sku dengan SKU produk yang sudah dibuat, contoh HJB-001. Respons 200 berisi
-        satu produk.
-
-        SKU yang tidak ada menghasilkan 404 Problem Details, termasuk format SKU yang tidak cocok dengan produk
-        tersimpan.
-
-        Pencarian path bersifat tepat berdasarkan nilai SKU, bukan pencarian nama atau mapping marketplace.
-
-        Test: DetailProdukApiTest. Baca stok terkini melalui GET ini; retry penyesuaian mengembalikan snapshot operasi
-        lama.'
+      description: Admin dan kasir. Menampilkan produk aktif berdasarkan SKU.
       parameters:
       - name: sku
         in: path
         required: true
-        description: 'Wajib: SKU internal produk yang tersimpan. Contoh HJB-001. Ini parameter path, bukan endpoint
-          terpisah.'
+        description: 'Wajib: SKU internal produk yang tersimpan. Contoh HJB-001. Ini
+          parameter path, bukan endpoint terpisah.'
         schema:
           type: string
         examples:
@@ -274,39 +209,101 @@ paths:
               examples:
                 tidakAda:
                   $ref: '#/components/examples/SkuTidakAda'
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+        '403':
+          $ref: '#/components/responses/AksesDitolak'
+      security:
+      - bearerJWT: []
+    patch:
+      tags:
+      - Produk
+      summary: Edit nama, warna/ukuran dan harga produk (admin)
+      operationId: ubahProduk
+      description: Khusus admin. SKU dan stok tidak diubah. Produk nonaktif tidak
+        tampil di katalog dan tidak dapat dijual. Riwayat transaksi tetap tersimpan.
+      parameters:
+      - name: sku
+        in: path
+        required: true
+        schema:
+          type: string
+        example: HJB-003
+      responses:
+        '401':
+          description: Token tidak ada atau tidak valid
+        '403':
+          description: Role selain admin ditolak
+        '404':
+          description: Produk tidak ditemukan
+        '200':
+          description: Produk berhasil diperbarui
+        '422':
+          description: Isian tidak valid; SKU, stok dan status tidak boleh dikirim
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - nama
+              - harga
+              properties:
+                nama:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                variasi:
+                  type:
+                  - string
+                  - 'null'
+                  maxLength: 255
+                harga:
+                  type: integer
+                  minimum: 0
+            example:
+              nama: Pashmina Two Color
+              variasi: Black, 200 × 75 cm
+              harga: 165000
+    delete:
+      tags:
+      - Produk
+      summary: Nonaktifkan produk tanpa menghapus riwayat (admin)
+      operationId: nonaktifkanProduk
+      description: Khusus admin. SKU dan stok tidak diubah. Produk nonaktif tidak
+        tampil di katalog dan tidak dapat dijual. Riwayat transaksi tetap tersimpan.
+      parameters:
+      - name: sku
+        in: path
+        required: true
+        schema:
+          type: string
+        example: HJB-003
+      responses:
+        '401':
+          description: Token tidak ada atau tidak valid
+        '403':
+          description: Role selain admin ditolak
+        '404':
+          description: Produk tidak ditemukan
+        '204':
+          description: Produk dinonaktifkan; aman diulang
   /v1/produk/{sku}/penyesuaian-stok:
     post:
       tags:
       - Produk
       operationId: sesuaikanStok
       summary: Penjualan / restok / koreksi, retry dan konflik stok
-      description: "Perubahan positif menambah stok dan negatif mengurangi stok.\nStok tidak boleh menjadi negatif.\n\
-        Alasan penjualan wajib memakai perubahan negatif.\nAlasan restok wajib memakai perubahan positif.\nKoreksi\
-        \ boleh positif atau negatif, tetapi bukan nol.\nOperation_id yang sama dengan payload sama mengembalikan\n\
-        hasil operasi sebelumnya tanpa mengubah stok lagi.\nOperation_id yang sama dengan payload berbeda menghasilkan\
-        \ 409.\n\n\n**Cara uji:** buat produk stok 20 → pilih contoh penjualan -2 → ganti UUID jika operasi baru\
-        \ → Execute.\nHasil stok 18. Klik Execute lagi tanpa mengubah UUID/isi: 200 dengan snapshot yang sama, tidak\
-        \ ada stok/event baru.\nUbah perubahan menjadi -3 dengan UUID lama: 409 operation-id-konflik.\nPilih contoh\
-        \ restok dengan UUID lain: stok bertambah. Koreksi boleh positif/negatif tetapi tidak nol.\nSemua alasan\
-        \ menghasilkan event Outbox. Reporting hanya mencatat penjualan negatif; restok/koreksi bukan jurnal penjualan.\n\
-        Penolakan 404/409/422 tidak membuat operasi atau Outbox. Kegagalan simpan Outbox membatalkan transaksi stok\
-        \ (uji otomatis 500).\nPenjualan tidak menunggu relay/consumer; 200 bukan konfirmasi bahwa Reporting telah\
-        \ menerima event.\nTidak ada fitur pembatalan pesanan/retur otomatis di endpoint ini.\nTest: StokApiTest,\
-        \ ArahStokApiTest, KontrakStokApiTest, OutboxTest. RelayOutboxTest menguji publisher dengan mock.\n\n##\
-        \ Skenario penolakan 422\nContoh berikut sengaja invalid untuk uji negatif. Edit Request body secara manual.\
-        \ Jika UI memblokir, gunakan curl/test pada dokumen bukti.\n\n### Uji 422: operation_id hilang\n```json\n\
-        {\n  \"perubahan\": -1,\n  \"alasan\": \"penjualan\"\n}\n```\n\n### Uji 422: perubahan 0\n```json\n{\n \
-        \ \"operation_id\": \"66000000-0000-4000-8000-000000000006\",\n  \"perubahan\": 0,\n  \"alasan\": \"koreksi\"\
-        \n}\n```\n\n### Uji 422: penjualan +2\n```json\n{\n  \"operation_id\": \"66000000-0000-4000-8000-000000000007\"\
-        ,\n  \"perubahan\": 2,\n  \"alasan\": \"penjualan\"\n}\n```\n\n### Uji 422: restok -2\n```json\n{\n  \"\
-        operation_id\": \"66000000-0000-4000-8000-000000000008\",\n  \"perubahan\": -2,\n  \"alasan\": \"restok\"\
-        \n}\n```"
+      description: Admin hanya boleh restok atau koreksi. Kasir hanya boleh penjualan.
+        Untuk beberapa produk gunakan POST /v1/checkout. Operation_id sama dan isi
+        sama mengembalikan hasil sebelumnya.
       parameters:
       - name: sku
         in: path
         required: true
-        description: 'Wajib: SKU internal produk yang tersimpan. Contoh HJB-001. Ini parameter path, bukan endpoint
-          terpisah.'
+        description: 'Wajib: SKU internal produk yang tersimpan. Contoh HJB-001. Ini
+          parameter path, bukan endpoint terpisah.'
         schema:
           type: string
         examples:
@@ -364,7 +361,8 @@ paths:
                 sku:
                   $ref: '#/components/examples/StokSkuTidakAda'
         '409':
-          description: Stok tidak cukup atau operation_id digunakan dengan payload berbeda
+          description: Stok tidak cukup atau operation_id digunakan dengan payload
+            berbeda
           content:
             application/problem+json:
               schema:
@@ -389,6 +387,246 @@ paths:
                   $ref: '#/components/examples/ArahPenjualan'
                 restok:
                   $ref: '#/components/examples/ArahRestok'
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+        '403':
+          $ref: '#/components/responses/AksesDitolak'
+      security:
+      - bearerJWT: []
+  /v1/auth/login:
+    post:
+      tags:
+      - Autentikasi
+      operationId: loginPengguna
+      summary: Login dengan username dan password
+      description: Publik. Maksimal 5 percobaan per menit.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+            examples:
+              kasir:
+                summary: Login kasir
+                value:
+                  username: kasir
+                  password: '123456'
+              admin:
+                summary: Login admin
+                value:
+                  username: admin
+                  password: '123456'
+      responses:
+        '200':
+          description: Login berhasil.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenLogin'
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+        '422':
+          $ref: '#/components/responses/ValidasiGagal'
+        '429':
+          $ref: '#/components/responses/TerlaluBanyak'
+  /v1/auth/me:
+    get:
+      tags:
+      - Autentikasi
+      operationId: identitasPengguna
+      summary: Melihat identitas dan role pengguna
+      description: Memerlukan token JWT yang masih valid.
+      responses:
+        '200':
+          description: Identitas pengguna.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Pengguna'
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+  /v1/auth/logout:
+    post:
+      tags:
+      - Autentikasi
+      operationId: logoutPengguna
+      summary: Logout dan mencabut token
+      description: Token yang sama tidak dapat dipakai lagi setelah logout.
+      responses:
+        '200':
+          description: Logout berhasil.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Logout berhasil.
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+  /v1/checkout:
+    post:
+      tags:
+      - Checkout
+      operationId: checkoutKeranjang
+      summary: Checkout beberapa produk sekaligus
+      description: Khusus kasir. Admin mendapat 403. Harga dihitung dari database.
+        Seluruh perubahan stok, ledger, Outbox, dan checkout disimpan atomik. Jika
+        satu item gagal, seluruh checkout dibatalkan. Retry dengan ID dan isi sama
+        tidak memotong stok lagi.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Checkout'
+            examples:
+              duaProduk:
+                summary: Dua produk berbeda
+                value:
+                  operation_id: 11111111-1111-4111-8111-111111111111
+                  items:
+                  - sku: RAN-057
+                    jumlah: 1
+                  - sku: RAN-095
+                    jumlah: 1
+      responses:
+        '200':
+          description: Checkout berhasil atau hasil retry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HasilCheckout'
+        '401':
+          $ref: '#/components/responses/TidakTerautentikasi'
+        '403':
+          $ref: '#/components/responses/AksesDitolak'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+        '409':
+          $ref: '#/components/responses/Konflik'
+        '422':
+          $ref: '#/components/responses/ValidasiGagal'
+  /v1/transaksi:
+    servers: &id001
+    - url: http://localhost:8001/api
+      description: Reporting
+    get:
+      tags:
+      - Reporting
+      operationId: daftarTransaksiReporting
+      summary: Buku transaksi penjualan
+      description: Khusus admin. Kasir mendapat 403. Filter tanggal memakai WIB. Setiap
+        produk checkout menjadi satu baris jurnal.
+      parameters:
+      - name: dari
+        in: query
+        description: Tanggal awal WIB, termasuk.
+        schema:
+          type: string
+          format: date
+      - name: sampai
+        in: query
+        description: Tanggal akhir WIB, termasuk.
+        schema:
+          type: string
+          format: date
+      - name: sku
+        in: query
+        description: SKU produk.
+        schema: &id005
+          type: string
+          pattern: ^[A-Z]{3}-[0-9]{3}$
+          example: RAN-057
+      - name: page
+        in: query
+        description: Nomor halaman; 20 baris per halaman.
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Daftar jurnal dari Reporting.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TransaksiReporting'
+                  meta:
+                    type: object
+                    properties:
+                      current_page:
+                        type: integer
+                      last_page:
+                        type: integer
+                      total:
+                        type: integer
+                      jumlah_terjual:
+                        type: integer
+                      timezone:
+                        type: string
+                        example: Asia/Jakarta
+        '401': &id002
+          $ref: '#/components/responses/TidakTerautentikasi'
+        '403': &id003
+          $ref: '#/components/responses/AksesDitolak'
+        '503': &id004
+          $ref: '#/components/responses/LayananTidakTersedia'
+        '422':
+          description: Format filter atau rentang tanggal tidak valid.
+          content:
+            application/json:
+              schema:
+                type: object
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/transaksi/{operationId}:
+    servers: *id001
+    get:
+      tags:
+      - Reporting
+      operationId: detailTransaksiReporting
+      summary: Detail satu baris penjualan
+      description: Khusus admin. Gunakan operation_id item, bukan operation_id checkout
+        utama.
+      parameters:
+      - name: operationId
+        in: path
+        required: true
+        description: UUID transaksi item pada jurnal Reporting.
+        schema: &id006
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Detail jurnal.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TransaksiReporting'
+        '401': *id002
+        '403': *id003
+        '503': *id004
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
 components:
   schemas:
     Produk:
@@ -402,12 +640,25 @@ components:
       properties:
         sku:
           type: string
-          description: SKU internal, bukan kode marketplace. Pembuatan wajib format ABC-123 dan unik. Mapping marketplace
-            belum dibuat.
+          description: SKU internal, bukan kode marketplace. Pembuatan wajib format
+            ABC-123 dan unik. Mapping marketplace belum dibuat.
           example: HJB-001
         nama:
           type: string
-          example: Hijab Simulasi Hitam
+          maxLength: 255
+          example: Heer Square Mirracle Voile
+        variasi:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+          example: Black,130cm x 130cm
+        stok_terverifikasi:
+          type: boolean
+          description: False bila stok awal belum diisi.
+        stok_simulasi:
+          type: boolean
+          description: True bila angka stok digunakan khusus untuk demo.
         harga:
           type: integer
           minimum: 0
@@ -431,13 +682,13 @@ components:
         sku:
           type: string
           pattern: ^[A-Z]{3}-[0-9]{3}$
-          description: SKU internal, bukan kode marketplace. Pembuatan wajib format ABC-123 dan unik. Mapping marketplace
-            belum dibuat.
+          description: SKU internal, bukan kode marketplace. Pembuatan wajib format
+            ABC-123 dan unik. Mapping marketplace belum dibuat.
           example: HJB-001
         nama:
           type: string
           minLength: 1
-          maxLength: 120
+          maxLength: 255
           example: Produk Simulasi A
         harga:
           type: integer
@@ -449,6 +700,11 @@ components:
           minimum: 0
           default: 0
           example: 20
+        variasi:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
     Problem:
       type: object
       required:
@@ -514,15 +770,16 @@ components:
         operation_id:
           type: string
           format: uuid
-          description: UUID satu operasi. Baru untuk operasi baru, tetap saat retry. Hash mencakup SKU, perubahan
-            dan alasan.
+          description: UUID satu operasi. Baru untuk operasi baru, tetap saat retry.
+            Hash mencakup SKU, perubahan dan alasan.
           example: 11111111-1111-4111-8111-111111111111
         perubahan:
           type: integer
           not:
             const: 0
           example: -2
-          description: Integer nonnol. Penjualan <= -1, restok >= 1, koreksi kedua arah dengan stok akhir >= 0.
+          description: Integer nonnol. Penjualan <= -1, restok >= 1, koreksi kedua
+            arah dengan stok akhir >= 0.
         alasan:
           type: string
           enum:
@@ -530,8 +787,147 @@ components:
           - restok
           - koreksi
           example: penjualan
-          description: Penjualan menghasilkan jurnal penjualan; restok/koreksi mengubah stok tetapi tidak dicatat
-            sebagai penjualan oleh Reporting.
+          description: Penjualan menghasilkan jurnal penjualan; restok/koreksi mengubah
+            stok tetapi tidak dicatat sebagai penjualan oleh Reporting.
+    Pengguna:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        username:
+          type:
+          - string
+          - 'null'
+        role:
+          type: string
+          enum:
+          - admin
+          - kasir
+    Login:
+      type: object
+      required:
+      - password
+      anyOf:
+      - required:
+        - username
+      - required:
+        - email
+      properties:
+        username:
+          type: string
+          maxLength: 255
+          example: kasir
+        email:
+          type: string
+          format: email
+          description: Alternatif untuk kompatibilitas login sebelumnya.
+        password:
+          type: string
+          writeOnly: true
+          example: '123456'
+    TokenLogin:
+      type: object
+      required:
+      - access_token
+      - token_type
+      - expires_in
+      - user
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          example: Bearer
+        expires_in:
+          type: integer
+          example: 900
+        user:
+          $ref: '#/components/schemas/Pengguna'
+    Checkout:
+      type: object
+      required:
+      - operation_id
+      - items
+      properties:
+        operation_id:
+          type: string
+          format: uuid
+          description: UUID tetap untuk retry checkout yang sama.
+        items:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: SKU harus berbeda; gabungkan jumlah produk yang sama.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - sku
+            - jumlah
+            properties:
+              sku: *id005
+              jumlah:
+                type: integer
+                minimum: 1
+                maximum: 1000
+    ItemCheckout:
+      type: object
+      properties:
+        operation_id: *id006
+        sku: *id005
+        nama:
+          type: string
+        variasi:
+          type:
+          - string
+          - 'null'
+        harga_satuan: &id007
+          type: integer
+          minimum: 0
+        jumlah:
+          type: integer
+          minimum: 1
+        subtotal: *id007
+        stok_sesudah: *id007
+    HasilCheckout:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: object
+          properties:
+            operation_id: *id006
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/ItemCheckout'
+            jumlah_item:
+              type: integer
+            total: *id007
+            waktu:
+              type: string
+              format: date-time
+    TransaksiReporting:
+      type: object
+      properties:
+        operation_id: *id006
+        message_id: *id006
+        sku: *id005
+        jumlah:
+          type: integer
+          minimum: 1
+        terjadi_pada:
+          type: string
+          format: date-time
+        dicatat_pada:
+          type: string
+          format: date-time
   examples:
     DaftarKosong:
       summary: 200 — belum ada produk
@@ -680,7 +1076,8 @@ components:
         operation_id: 66000000-0000-4000-8000-000000000001
         perubahan: -2
         alasan: penjualan
-      description: Ganti UUID untuk penjualan baru. Pertahankan UUID dan isi saat retry.
+      description: Ganti UUID untuk penjualan baru. Pertahankan UUID dan isi saat
+        retry.
     Restok:
       summary: Restok +5
       value:
@@ -811,6 +1208,70 @@ components:
         errors:
           perubahan:
           - The perubahan field must be at least 1.
+  responses:
+    TidakTerautentikasi:
+      description: Token tidak ada, invalid, kedaluwarsa, atau sudah logout.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+      headers:
+        WWW-Authenticate:
+          description: Tantangan autentikasi Bearer.
+          schema:
+            type: string
+    AksesDitolak:
+      description: Role akun tidak memiliki izin.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Konflik:
+      description: Stok tidak cukup, stok belum diisi, atau operation_id berbeda isi.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TidakDitemukan:
+      description: Produk atau transaksi tidak ditemukan.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ValidasiGagal:
+      description: Isi permintaan tidak valid.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    LayananTidakTersedia:
+      description: Layanan verifikasi identitas belum tersedia.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TerlaluBanyak:
+      description: Batas percobaan login tercapai.
+      headers:
+        Retry-After:
+          description: Waktu tunggu dalam detik.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+  securitySchemes:
+    bearerJWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Tempel access_token dari login tanpa kata Bearer.
 externalDocs:
   description: Bukti pengujian seluruh fitur dan langkah reproduksi
   url: https://github.com/rekha0802/rantauan-uts/blob/master/docs/BUKTI_PENGUJIAN_LENGKAP.md
+security:
+- bearerJWT: []

@@ -12,6 +12,9 @@ class ProdukResource extends JsonResource
         return [
             'sku' => $this->sku,
             'nama' => $this->nama,
+            'variasi' => $this->variasi,
+            'stok_terverifikasi' => (bool) $this->stok_terverifikasi,
+            'stok_simulasi' => (bool) $this->stok_simulasi,
             'harga' => $this->harga,
             'stok' => $this->stok,
             'diperbarui_pada' => $this->updated_at?->toIso8601String(),

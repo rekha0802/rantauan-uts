@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Produk;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\DenganAdmin;
 use Tests\TestCase;
 
 class LimitProdukApiTest extends TestCase
 {
+    use DenganAdmin;
     use RefreshDatabase;
 
     private function siapkanProduk(): void

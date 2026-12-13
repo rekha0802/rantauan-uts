@@ -1,0 +1,82 @@
+{
+  "source_file": "Rantauan_Order.all.2026-03-01_2026-03-31.xlsx",
+  "source_sha256": "e5861932890db8c29ad2ac82ff7d1017ff6979167dd86c7b97f6cd859d440016",
+  "source_sheet": "orders",
+  "price_column": "Harga Awal",
+  "price_selection": "baris terbaru berdasarkan Waktu Pesanan Dibuat",
+  "stock_available": false,
+  "source_rows": 1797,
+  "products": [
+    {
+      "source_key": "cac0cabc60b07b5216d03d9f5a0064e4670722e9f3bcc9f8e3999c7c19076056",
+      "nama": "Heer Square Syar’i Mirracle Voile 130cm 140cm Hijab Kerja Daily",
+      "variasi": "Black,130cm x 130cm",
+      "harga": 95000,
+      "baris_sumber": 1117
+    },
+    {
+      "source_key": "361379aa3f3b4108aff0572689d0190d2053da65019920e29c1df620c6df7ff6",
+      "nama": "Heer Bandana by ifaafantasi Square Syar’i Aromatic Mirracle Voile 145cm x 145cm hijab kerja | daily",
+      "variasi": "Ash lavender",
+      "harga": 155000,
+      "baris_sumber": 942
+    },
+    {
+      "source_key": "da0d98767f79fb537bc1018fdcc71f1a3ec5facf110ea32c337e938720629bcb",
+      "nama": "[ rantau.an ] Hilwa Tunik | Tunik BIG SIZE OVERSIZE Casual Lengan Balon Tali",
+      "variasi": "Black",
+      "harga": 199000,
+      "baris_sumber": 110
+    },
+    {
+      "source_key": "bc15ae53e111c0b33044d0e1c790ffbd672967a5291d301c2ff361be58315c6e",
+      "nama": "Hawa Pashmina Basic High Quality - Ceruty Ultrafine",
+      "variasi": "Black,185*75",
+      "harga": 55000,
+      "baris_sumber": 1363
+    },
+    {
+      "source_key": "166355759d82ac9594a8d7b7db579d703bfaf91be0572cb3f3bdb16882301eb2",
+      "nama": "Hawa Segi empat inner Ultrafine by @ifaafantasi- 145cmx145cm",
+      "variasi": "Ash Grey",
+      "harga": 95000,
+      "baris_sumber": 1322
+    },
+    {
+      "source_key": "be83e15616b93f296ebe75cf29bae2e82a90231a64c0c7f65ffd41bf8d80fe96",
+      "nama": "[ rantau.an ] New Desain Hameera Tunic",
+      "variasi": "Caramello,All size fit to XL",
+      "harga": 159000,
+      "baris_sumber": 1217
+    },
+    {
+      "source_key": "11519f74261ff07729ef708abb29e58e3022dd7c8d37132e4e45478b6b3aa939",
+      "nama": "Ciput Anti pusing | Ciput Hijab | Ciput hijab kerja | inner hijab Rayon",
+      "variasi": "Ash brown",
+      "harga": 35000,
+      "baris_sumber": 1355
+    },
+    {
+      "source_key": "47045dc80dc8be44ffb24a6fb6c46a0c1098fc39e1525e245b1a0e6b97da45ef",
+      "nama": "[ rantau.an ] Heer Pashmina Mirracle Voal",
+      "variasi": "Night black,200cm x 75cm",
+      "harga": 60000,
+      "baris_sumber": 130
+    },
+    {
+      "source_key": "3488dc3c94b6f106e76beff6a84050a36a8b88980c85e67d3e9a4eb9c5d9d48c",
+      "nama": "ZURAA 130cm Pollycotton Ultrafine Syar’i Hijab anti berbulu 130cm x 130cm",
+      "variasi": "Ice latte",
+      "harga": 115000,
+      "baris_sumber": 589
+    },
+    {
+      "source_key": "7613abe3611a7ad11b9a9ae48d434f2263a7183bac72de3ddb0ec400465bbf01",
+      "nama": "[ rantau.an ] Shafa Big Scrunchie | Ikat Rambut | Cepol Rambut | - by @rantau.an",
+      "variasi": "Voal Original,scrunchie shafa",
+      "harga": 25000,
+      "baris_sumber": 703
+    }
+  ],
+  "selection": "10 nama produk berbeda, masing-masing satu variasi dari sumber"
+}
