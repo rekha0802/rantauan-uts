@@ -48,6 +48,23 @@ services:
                 - '-p${DB_PASSWORD}'
             retries: 3
             timeout: 5s
+    reporting-consumer:
+        image: 'sail-8.5/app'
+        working_dir: /var/www/html
+        command: php artisan reporting:konsumsi
+        environment:
+            WWWUSER: '${WWWUSER:-1000}'
+            LARAVEL_SAIL: 1
+        volumes:
+            - '.:/var/www/html'
+        extra_hosts:
+            - 'host.docker.internal:host-gateway'
+        networks:
+            - sail
+        depends_on:
+            mysql:
+                condition: service_healthy
+        restart: unless-stopped
 networks:
     sail:
         driver: bridge

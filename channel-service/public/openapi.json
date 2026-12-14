@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Channel Service Rantau.an Hijab",
-    "version": "1.0.0",
-    "description": "Layanan ketiga dengan database pesanan terpisah. Simulasi channel Shopee, TikTok Shop dan Web; tidak terhubung ke API marketplace asli. Otentikasi didelegasikan ke Inventory. Respons status menunggu dapat diulang dengan nomor sama tanpa menggandakan stok.",
+    "version": "1.1.0",
+    "description": "Layanan ketiga dengan database pesanan terpisah. Simulasi channel Shopee, TikTok Shop dan Web; tidak terhubung ke API marketplace asli. Otentikasi didelegasikan ke Inventory. Respons status menunggu dapat diulang dengan nomor sama tanpa menggandakan stok. UI marketplace khusus Shopee/TikTok; penjualan langsung menggunakan POS Inventory. Field channel, channel_reference dan checkout_id diteruskan ke event dan laporan admin.",
     "contact": {
       "name": "RNER Project",
       "url": "https://github.com/rekha0802/rantauan-uts"

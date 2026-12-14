@@ -20,6 +20,9 @@ class StokDisesuaikan
         public readonly string $alasan,
         public readonly int $stokSesudah,
         ?string $terjadiPada = null,
+        public readonly ?string $channel = null,
+        public readonly ?string $channelReference = null,
+        public readonly ?string $checkoutId = null,
     ) {
         $this->id = (string) Str::uuid();
         $this->terjadiPada = $terjadiPada
@@ -36,6 +39,10 @@ class StokDisesuaikan
             'alasan' => $this->alasan,
             'stok_sesudah' => $this->stokSesudah,
             'terjadi_pada' => $this->terjadiPada,
-        ];
+        ] + ($this->channel === null ? [] : [
+            'channel' => $this->channel,
+            'channel_reference' => $this->channelReference,
+            'checkout_id' => $this->checkoutId,
+        ]);
     }
 }

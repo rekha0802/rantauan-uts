@@ -62,6 +62,25 @@ services:
             timeout: 5s
             retries: 5
             start_period: 30s
+    outbox-relay:
+        image: 'sail-8.5/app'
+        working_dir: /var/www/html
+        command: php artisan outbox:relay --terus
+        environment:
+            WWWUSER: '${WWWUSER:-1000}'
+            LARAVEL_SAIL: 1
+        volumes:
+            - '.:/var/www/html'
+        extra_hosts:
+            - 'host.docker.internal:host-gateway'
+        networks:
+            - sail
+        depends_on:
+            mysql:
+                condition: service_healthy
+            rabbitmq:
+                condition: service_healthy
+        restart: unless-stopped
 networks:
     sail:
         driver: bridge

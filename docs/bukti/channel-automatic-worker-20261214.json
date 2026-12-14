@@ -1,0 +1,23 @@
+{
+  "tested_at": "2026-12-14T07:06:18.630161",
+  "reference": "SHP-AUTO-20261214-070616",
+  "stock_before": 32,
+  "stock_after": 31,
+  "journal": {
+    "operation_id": "5dfb2481-0b56-48dc-8f4d-e4704cedff23",
+    "message_id": "325838e2-a48a-4d7a-9a36-e53d70770047",
+    "sku": "HJB-154",
+    "jumlah": 1,
+    "channel": "shopee",
+    "channel_reference": "SHP-AUTO-20261214-070616",
+    "checkout_id": "626afb16-b724-427d-b94d-7904536ce54f",
+    "terjadi_pada": "2026-12-14T07:06:16+07:00",
+    "dicatat_pada": "2026-12-14T07:06:18+07:00"
+  },
+  "relay_command_during_test": false,
+  "manual_consumer_during_test": false,
+  "workers": [
+    "inventory-service-outbox-relay-1",
+    "reporting-service-reporting-consumer-1"
+  ]
+}

@@ -21,6 +21,8 @@ class CheckoutController extends Controller
         $input = $request->validated();
         $operationId = strtolower($input['operation_id']);
         $userId = $request->user()->id;
+        $channel = $input['channel'] ?? 'web';
+        $channelReference = $input['channel_reference'] ?? null;
 
         $items = collect($input['items'])
             ->map(fn (array $item) => [
@@ -34,6 +36,8 @@ class CheckoutController extends Controller
         $hash = hash('sha256', json_encode([
             'user_id' => $userId,
             'items' => $items,
+            'channel' => $channel,
+            'channel_reference' => $channelReference,
         ], JSON_THROW_ON_ERROR));
 
         try {
@@ -42,7 +46,9 @@ class CheckoutController extends Controller
                 $operationId,
                 $userId,
                 $items,
-                $hash
+                $hash,
+                $channel,
+                $channelReference
             ) {
                 $produk = Produk::whereIn('sku', array_column($items, 'sku'))
                     ->where('aktif', true)
@@ -118,6 +124,9 @@ class CheckoutController extends Controller
                         alasan: 'penjualan',
                         stokSesudah: $barang->stok,
                         terjadiPada: $barang->updated_at->toIso8601String(),
+                        channel: $channel,
+                        channelReference: $channelReference,
+                        checkoutId: $operationId,
                     ));
 
                     $hasilStok = [
@@ -153,6 +162,8 @@ class CheckoutController extends Controller
                 $hasil = [
                     'data' => [
                         'operation_id' => $operationId,
+                        'channel' => $channel,
+                        'channel_reference' => $channelReference,
                         'items' => $rincian,
                         'jumlah_item' => $jumlahItem,
                         'total' => $total,
@@ -163,6 +174,8 @@ class CheckoutController extends Controller
                 DB::table('checkout')->insert([
                     'operation_id' => $operationId,
                     'user_id' => $userId,
+                    'channel' => $channel,
+                    'channel_reference' => $channelReference,
                     'payload_hash' => $hash,
                     'hasil' => json_encode($hasil, JSON_THROW_ON_ERROR),
                     'created_at' => now(),
@@ -193,8 +206,19 @@ class CheckoutController extends Controller
         int $userId,
         string $hash
     ): array {
-        if ((int) $lama->user_id !== $userId
-            || ! hash_equals($lama->payload_hash, $hash)) {
+        $items = collect($request->validated('items'))->sortBy('sku')->values()->all();
+        $legacyHash = hash('sha256', json_encode([
+            'user_id' => $userId,
+            'items' => array_map(fn (array $item) => ['sku' => $item['sku'], 'jumlah' => (int) $item['jumlah']], $items),
+        ], JSON_THROW_ON_ERROR));
+        $channel = $request->validated('channel') ?? 'web';
+        $reference = $request->validated('channel_reference');
+        $legacyMetadataMatches = ($lama->channel ?? 'web') === $channel
+            && $lama->channel_reference === $reference;
+        $hashMatches = hash_equals($lama->payload_hash, $hash)
+            || ($legacyMetadataMatches && hash_equals($lama->payload_hash, $legacyHash));
+
+        if ((int) $lama->user_id !== $userId || ! $hashMatches) {
             $this->tolak(
                 $request,
                 409,

@@ -128,7 +128,8 @@ class ChannelService:
                             encoded, 'menunggu', timestamp, timestamp))
         # ID disimpan sebelum request. Retry setelah timeout menggunakan ID yang sama.
         code, result = self.remote.call('POST', '/api/v1/checkout', token,
-                                        {'operation_id': order_id, 'items': items})
+                                        {'operation_id': order_id, 'items': items,
+                                         'channel': body['channel'], 'channel_reference': body['reference']})
         state = 'berhasil' if code == 200 else ('ditolak' if code in (400, 403, 404, 409, 422) else 'menunggu')
         with self.connect() as db:
             db.execute('UPDATE orders SET status=?,http_status=?,result=?,updated_at=? WHERE id=? AND status=\'menunggu\'',
@@ -229,6 +230,8 @@ def handler_for(service):
                       '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
                       '/style.css': ('style.css', 'text/css; charset=utf-8'),
                       '/brand.svg': ('brand.svg', 'image/svg+xml'),
+                      '/shopee.png': ('shopee.png', 'image/png'),
+                      '/tiktok.png': ('tiktok.png', 'image/png'),
                       '/openapi.json': ('openapi.json', 'application/json')}
             if route in assets:
                 filename, mime = assets[route]

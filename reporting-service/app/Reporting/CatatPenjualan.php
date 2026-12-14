@@ -21,6 +21,9 @@ class CatatPenjualan
         $validator = Validator::make($event, [
             'schema_version' => ['required', 'integer', 'in:1'],
             'operation_id' => ['required', 'uuid'],
+            'channel' => ['sometimes', 'nullable', 'in:web,shopee,tiktok'],
+            'channel_reference' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'checkout_id' => ['sometimes', 'nullable', 'uuid'],
             'sku_internal' => ['required', 'string', 'max:7'],
             'perubahan' => ['required', 'integer', 'not_in:0'],
             'alasan' => ['required', 'in:penjualan,restok,koreksi'],
@@ -90,6 +93,9 @@ class CatatPenjualan
                     'operation_id' => $data['operation_id'],
                     'sku_internal' => $data['sku_internal'],
                     'jumlah' => -$data['perubahan'],
+                    'channel' => $data['channel'] ?? null,
+                    'channel_reference' => $data['channel_reference'] ?? null,
+                    'checkout_id' => $data['checkout_id'] ?? null,
                     'terjadi_pada' => CarbonImmutable::createFromFormat(
                         'Y-m-d\TH:i:sP',
                         $data['terjadi_pada'],

@@ -19,6 +19,8 @@ class CheckoutRequest extends FormRequest
     {
         return [
             'operation_id' => ['required', 'uuid'],
+            'channel' => ['sometimes', 'required', 'in:web,shopee,tiktok'],
+            'channel_reference' => ['nullable', 'required_if:channel,shopee,tiktok', 'string', 'max:64', 'regex:/^[A-Za-z0-9][A-Za-z0-9._\/-]{2,63}$/'],
             'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*' => ['required', 'array:sku,jumlah'],
             'items.*.sku' => [

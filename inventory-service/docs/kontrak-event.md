@@ -86,3 +86,8 @@ harus idempoten. Hasil pengujian tersedia pada TESTING.md dan dokumen uji.
 
 Bagian manual ack setelah transaksi jurnal/inbox dan pengalihan ke DLQ
 di atas berlaku untuk consumer Reporting penjualan.
+
+
+## Metadata asal penjualan (14 Desember 2026)
+
+Payload versi 1 tetap menerima bentuk lama. Checkout baru menambahkan field opsional `channel` (web/POS, shopee, tiktok), `channel_reference` (nomor pesanan sumber atau null) dan `checkout_id` (UUID checkout keseluruhan). operation_id tetap UUID item. Consumer menyimpan metadata ini pada jurnal untuk filter laporan. Event lama tanpa metadata tetap diterima; jumlah pesanan keseluruhannya tidak ditebak. Metadata bukan bukti koneksi ke platform marketplace asli.

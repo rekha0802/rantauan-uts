@@ -47,10 +47,22 @@ Login kasir, pemilihan SKU dari daftar, tambah item dan tombol kirim diuji melal
 
 Pesanan Channel disimpan pada named volume sendiri. Rebuild/restart container pada pengujian mempertahankan riwayat. Respons ambigu disimpan sebagai menunggu dan dapat diulang dengan UUID checkout yang sama; tidak membuat operasi baru secara otomatis. Inventory adalah sumber kebenaran stok. Reporting bersifat eventual consistency dan membutuhkan relay serta consumer aktif.
 
-Metadata channel disimpan pada Channel; jurnal Reporting saat ini belum mempunyai kolom channel. Penelusuran dilakukan menggunakan operation_id item. Belum ada pembayaran, data pelanggan, pengiriman, webhook platform asli, impor otomatis atau deployment publik.
+Pembaruan berikutnya menambahkan metadata channel ke checkout, event dan jurnal. Bukti terbaru ada pada [uji laporan per channel](bukti/channel-reports-e2e-20261214.json). Dalam uji tambahan, POS serta masing-masing marketplace mengurangi stok HJB-154 dari 35 menjadi 32 dan dapat difilter berdasarkan channel. Penjualan langsung memakai kasir Inventory; halaman Channel menampilkan Shopee/TikTok. Angka pada bagian awal dokumen tetap mencatat pengujian awal sebelum pembaruan laporan. Belum ada pembayaran, data pelanggan, pengiriman, webhook platform asli, impor otomatis atau deployment publik.
 
 ## Diagram dan panduan
 
 - [Diagram end-to-end tiga layanan](alur-end-to-end.pdf)
 - [Arsitektur terbaru](arsitektur.md)
 - [Cara menjalankan dan demo Channel](../channel-service/README.md)
+
+## Pengujian laporan per channel
+
+- Inventory: 71 tes / 383 assertions lulus.
+- Reporting: 23 tes lulus pada regresi penuh; tujuh tes laporan terbaru lulus dengan 30 assertions setelah penegasan jumlah pesanan data lama.
+- Channel: 24 tes lulus.
+- Admin browser: filter Shopee menampilkan tiga catatan Shopee tanpa baris TikTok/POS; logo terlihat pada ringkasan.
+- Empat pesanan Channel dari demo awal dilengkapi penandanya berdasarkan kecocokan ID checkout/item; stok, event dan hash inbox tidak diubah. Salinan sebelum rekonsiliasi disimpan lokal di luar Git.
+
+## Worker otomatis
+
+Compose Inventory menyalakan outbox-relay; Compose Reporting menyalakan reporting-consumer dengan restart policy. Uji tanpa perintah relay/consumer manual menunjukkan pesanan SHP-AUTO-20261214-070616 mengurangi stok 32 menjadi 31 dan dicatat Reporting. Waktu observasi 07.06.16 → 07.06.18 WIB adalah satu pengamatan, bukan SLA. [Bukti terstruktur](bukti/channel-automatic-worker-20261214.json).

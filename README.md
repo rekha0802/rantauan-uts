@@ -151,11 +151,12 @@ Password, JWT_SECRET dan APP_KEY disimpan dalam .env lokal. Langkah pembuatan ak
 ## Alur tiga layanan
 
 ```text
-UI channel Shopee / TikTok Shop / Web Rantauan
+UI marketplace Shopee / TikTok Shop
   → Channel Service :8002 (database pesanan sendiri)
   → REST + Bearer JWT → Inventory :8000 (stok + checkout + Outbox)
   → relay → RabbitMQ → Reporting :8001 (inbox + jurnal)
   → admin memeriksa jurnal melalui UI/API
+POS pembeli langsung → Inventory → Outbox → RabbitMQ → Reporting (channel web/POS)
 ```
 
 Pesanan channel dibuat dalam UI/API simulasi. Ini integrasi layanan aplikasi yang benar-benar
@@ -284,3 +285,16 @@ Dataset owner, salinan kerja pseudonim, password, APP_KEY, raw uploads dan log
 sensitif tidak disertakan dalam repository atau paket tugas. .gitignore membantu
 mencegah penambahan file, tetapi isi file dan riwayat Git tetap perlu diperiksa.
 Gunakan transaksi sintetis untuk screenshot, contoh API dan demonstrasi.
+
+## Pembagian halaman dan laporan terbaru
+
+- Kasir :8000: **Penjualan Langsung (POS)** untuk pembeli yang datang ke rumah/toko.
+- Channel :8002: pesanan simulasi **Shopee dan TikTok Shop**. Tidak menyediakan form POS kedua.
+- Admin :8000/buku-transaksi: filter dan ringkasan POS/Shopee/TikTok, nomor pesanan sumber dan ID checkout.
+- Stok tetap satu sumber pada Inventory. Tidak ada persediaan terpisah per channel.
+- Asal pesanan dibawa melalui event opsional; data lama tanpa sumber terverifikasi tidak ditebak.
+- Setelah pull pembaruan ini, jalankan migrasi pada Inventory dan Reporting, restart consumer Reporting, lalu rebuild Channel.
+
+[Respons uji nyata laporan channel](docs/bukti/channel-reports-e2e-20261214.json) menunjukkan stok 35 → 32 untuk tiga checkout, dan replay tidak memotong ulang.
+
+Relay dan consumer kini aktif sebagai worker Compose (outbox-relay dan reporting-consumer). `sail up -d` menyalakannya; gunakan `sail logs -f outbox-relay` atau `sail logs -f reporting-consumer` untuk demo. Worker merupakan bagian Inventory/Reporting, bukan layanan bisnis baru. Jangan menjalankan salinan manual bila worker sudah aktif.

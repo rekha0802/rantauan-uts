@@ -1,0 +1,134 @@
+{
+  "tested_at": "2026-12-14T06:59:02.536309",
+  "sku": "HJB-154",
+  "stock_before": 35,
+  "stock_after": 32,
+  "new_orders": [
+    {
+      "operation_id": "40b3bfc5-ce86-4fc1-93cd-1ecee34486cb",
+      "channel": "shopee",
+      "channel_reference": "SHOPEE-RPT-20261214-065858",
+      "items": [
+        {
+          "operation_id": "26d71aff-2c35-45c2-a6bc-ad913d27e21e",
+          "sku": "HJB-154",
+          "nama": "Pashmina Plisket Lidi",
+          "variasi": "Ukuran 120 x 75",
+          "harga_satuan": 120000,
+          "jumlah": 1,
+          "subtotal": 120000,
+          "stok_sesudah": 34
+        }
+      ],
+      "jumlah_item": 1,
+      "total": 120000,
+      "waktu": "2026-12-13T23:58:58+00:00"
+    },
+    {
+      "operation_id": "c9fa066f-aeef-4a0e-aa17-724b730d1c0b",
+      "channel": "tiktok",
+      "channel_reference": "TIKTOK-RPT-20261214-065858",
+      "items": [
+        {
+          "operation_id": "5d9ffe2a-c790-4136-b2f6-67de5cb37197",
+          "sku": "HJB-154",
+          "nama": "Pashmina Plisket Lidi",
+          "variasi": "Ukuran 120 x 75",
+          "harga_satuan": 120000,
+          "jumlah": 1,
+          "subtotal": 120000,
+          "stok_sesudah": 33
+        }
+      ],
+      "jumlah_item": 1,
+      "total": 120000,
+      "waktu": "2026-12-13T23:58:58+00:00"
+    },
+    {
+      "operation_id": "0186eb0e-512f-4d30-aa58-168cc911ea83",
+      "channel": "web",
+      "channel_reference": null,
+      "items": [
+        {
+          "operation_id": "6c98f5a2-aeda-403b-a1d0-6e317d2218d6",
+          "sku": "HJB-154",
+          "nama": "Pashmina Plisket Lidi",
+          "variasi": "Ukuran 120 x 75",
+          "harga_satuan": 120000,
+          "jumlah": 1,
+          "subtotal": 120000,
+          "stok_sesudah": 32
+        }
+      ],
+      "jumlah_item": 1,
+      "total": 120000,
+      "waktu": "2026-12-13T23:58:58+00:00"
+    }
+  ],
+  "reporting_rows": [
+    {
+      "operation_id": "26d71aff-2c35-45c2-a6bc-ad913d27e21e",
+      "message_id": "205eeccd-f94e-4adf-8df7-5d929b90df57",
+      "sku": "HJB-154",
+      "jumlah": 1,
+      "channel": "shopee",
+      "channel_reference": "SHOPEE-RPT-20261214-065858",
+      "checkout_id": "40b3bfc5-ce86-4fc1-93cd-1ecee34486cb",
+      "terjadi_pada": "2026-12-14T06:58:58+07:00",
+      "dicatat_pada": "2026-12-14T06:59:01+07:00"
+    },
+    {
+      "operation_id": "5d9ffe2a-c790-4136-b2f6-67de5cb37197",
+      "message_id": "294cffd7-2380-4cba-833d-8a528ba3ec2f",
+      "sku": "HJB-154",
+      "jumlah": 1,
+      "channel": "tiktok",
+      "channel_reference": "TIKTOK-RPT-20261214-065858",
+      "checkout_id": "c9fa066f-aeef-4a0e-aa17-724b730d1c0b",
+      "terjadi_pada": "2026-12-14T06:58:58+07:00",
+      "dicatat_pada": "2026-12-14T06:59:01+07:00"
+    },
+    {
+      "operation_id": "6c98f5a2-aeda-403b-a1d0-6e317d2218d6",
+      "message_id": "4932975b-487f-4c87-8151-37697843e6ac",
+      "sku": "HJB-154",
+      "jumlah": 1,
+      "channel": "web",
+      "channel_reference": null,
+      "checkout_id": "0186eb0e-512f-4d30-aa58-168cc911ea83",
+      "terjadi_pada": "2026-12-14T06:58:58+07:00",
+      "dicatat_pada": "2026-12-14T06:59:01+07:00"
+    }
+  ],
+  "per_channel": [
+    {
+      "channel": "web",
+      "label": "Penjualan Langsung (POS)",
+      "baris_item": 2,
+      "jumlah_pesanan": 2,
+      "jumlah_terjual": 2
+    },
+    {
+      "channel": "shopee",
+      "label": "Shopee",
+      "baris_item": 3,
+      "jumlah_pesanan": 3,
+      "jumlah_terjual": 3
+    },
+    {
+      "channel": "tiktok",
+      "label": "TikTok Shop",
+      "baris_item": 2,
+      "jumlah_pesanan": 2,
+      "jumlah_terjual": 2
+    },
+    {
+      "channel": "legacy",
+      "label": "Data lama tanpa penanda",
+      "baris_item": 24,
+      "jumlah_pesanan": 24,
+      "jumlah_terjual": 27
+    }
+  ],
+  "replay": "dua pesanan marketplace dan satu POS diulang; stok tetap berkurang hanya tiga unit"
+}

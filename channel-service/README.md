@@ -1,6 +1,6 @@
 # Channel Service — Rantau.an Hijab
 
-Layanan aplikasi ketiga untuk menerima pesanan **Shopee, TikTok Shop, dan Web Rantauan** dalam format internal yang sama. Pesanan dibuat melalui UI/API simulasi channel, bukan impor CSV dan bukan koneksi langsung ke platform marketplace asli.
+Layanan aplikasi ketiga untuk menerima pesanan marketplace **Shopee dan TikTok Shop** dalam format internal yang sama. **Penjualan Langsung (POS)** dicatat pada halaman kasir Inventory port 8000, agar transaksi langsung tidak dicatat pada dua form. Ketiganya memakai stok dan laporan admin yang sama. API channel web dipertahankan untuk kompatibilitas demo awal; UI tidak menyediakan form Web kedua. Pesanan dibuat melalui UI/API simulasi channel, bukan impor CSV dan bukan koneksi langsung ke platform marketplace asli.
 
 ## Batas tanggung jawab
 
@@ -8,7 +8,7 @@ Layanan aplikasi ketiga untuk menerima pesanan **Shopee, TikTok Shop, dan Web Ra
 - Channel menyimpan channel, nomor pesanan sumber, pemilik, daftar item, status penerusan, ID checkout dan respons Inventory. Tidak menyimpan password atau JWT.
 - Inventory tetap pemilik produk, harga dan stok. Channel memanggil REST Inventory, tanpa membaca database Inventory secara langsung.
 - Inventory menerbitkan Outbox melalui RabbitMQ; Reporting mencatat jurnal pada database sendiri.
-- Metadata channel disimpan pada Channel. Jurnal Reporting saat ini belum memiliki kolom channel. Hubungannya ditelusuri menggunakan operation_id item hasil checkout; tombol **Cek Reporting** membaca API detail jurnal tersebut.
+- Metadata asal pesanan ikut disimpan pada checkout Inventory dan jurnal Reporting melalui field event opsional `channel`, `channel_reference`, dan `checkout_id`. Admin port 8000 dapat memfilter POS, Shopee, TikTok serta membaca ringkasan per asal. Tombol **Cek Reporting** tetap menelusuri operation_id item.
 - Tiga channel adalah tiga pilihan asal pesanan dalam **satu layanan Channel**, bukan tiga layanan tambahan.
 
 ## Menjalankan
@@ -34,7 +34,7 @@ python3 app.py
 
 Default proses lokal mengakses Inventory/Reporting di localhost; database dibuat di `data/channel.sqlite3` dan tidak diikutkan Git. Container menggunakan named volume `channel-data`. Jangan menjalankan `docker compose down -v` jika riwayat pesanan masih diperlukan.
 
-Relay dan consumer perlu tetap hidup pada terminal terpisah:
+Compose Inventory dan Reporting sekarang menyalakan worker `outbox-relay` serta `reporting-consumer` otomatis. Selama Docker hidup, tidak perlu menjalankan salinan manual. Perintah berikut hanya alternatif saat worker Compose sengaja tidak dipakai:
 
 ```bash
 cd ~/rantauan-uts/inventory-service
@@ -48,7 +48,7 @@ cd ~/rantauan-uts/reporting-service
 
 ## Alur demo
 
-1. Login kasir di port 8002, pilih Shopee, TikTok Shop atau Web Rantauan.
+1. Login kasir di port 8002, pilih Shopee atau TikTok Shop. Untuk pembeli yang datang ke rumah/toko, gunakan tautan Penjualan Langsung (POS).
 2. Masukkan nomor pesanan baru dan pilih SKU–nama produk dari katalog Inventory. Tambahkan satu atau beberapa item.
 3. Kirim pesanan. Channel menyimpan status menunggu beserta UUID sebelum menghubungi Inventory.
 4. Inventory memvalidasi JWT/role dan seluruh stok, lalu mengurangi stok secara atomik serta mencatat checkout, operasi dan Outbox.
@@ -101,3 +101,7 @@ Tes memakai database sementara serta fake Inventory/Reporting. Skenario meliputi
 ## Batas demo lokal
 
 HTTP server standard library ditujukan untuk demo lokal. Port Docker hanya dibuka pada 127.0.0.1. Untuk deployment publik diperlukan server produksi/reverse proxy, TLS, batas request dan pemantauan. Channel tidak dapat memproses pesanan saat autentikasi Inventory tidak tersedia. Tidak menyimpan identitas pembeli, pembayaran, pengiriman, retur, atau sinkronisasi stok Seller Center.
+
+## Laporan terpisah di admin
+
+Buka http://localhost:8000/buku-transaksi dengan akun admin. Gunakan Asal penjualan lalu Terapkan filter. POS, Shopee dan TikTok mengurangi stok Inventory yang sama; laporan memisahkan asal, nomor pesanan sumber, jumlah unit dan jumlah pesanan/checkout. Ini belum menghitung omzet, biaya marketplace atau laba. Data lama yang belum diketahui asalnya tetap ditandai, tidak otomatis dianggap POS.
