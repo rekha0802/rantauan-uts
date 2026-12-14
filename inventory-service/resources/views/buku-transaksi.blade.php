@@ -146,7 +146,7 @@
 
         byId('close-detail').addEventListener('click', () => byId('detail-dialog').close());
         byId('filters').addEventListener('submit', event => { event.preventDefault(); page=1; load(); });
-        byId('reset').addEventListener('click', () => { byId('filters').reset(); page=1; load(); });
+        byId('reset').addEventListener('click', () => { HTMLFormElement.prototype.reset.call(byId('filters')); byId('channel').value=''; page=1; load(); });
         byId('refresh').addEventListener('click', load);
         byId('previous').addEventListener('click', () => { if (page > 1) { page--; load(); } });
         byId('next').addEventListener('click', () => { if (page < lastPage) { page++; load(); } });
