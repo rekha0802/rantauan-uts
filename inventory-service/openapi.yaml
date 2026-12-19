@@ -2,21 +2,28 @@ openapi: 3.1.0
 info:
   title: Inventory Service Rantau.an Hijab
   version: 0.7.0
-  description: "\nAPI Rantau.an Hijab untuk Checkpoint 2.\n\n## Cara menggunakan Swagger\n1. Jalankan POST /v1/auth/login\
-    \ dengan username dan password.\n2. Salin nilai access_token dari respons.\n3. Klik Authorize dan tempel token\
-    \ tanpa kata Bearer.\n4. Jalankan endpoint sesuai role.\n\nAkun demo:\n- kasir / 123456: membaca produk, penjualan,\
-    \ dan checkout.\n- admin / 123456: membaca produk, tambah produk, restok,\n  koreksi stok, dan buku transaksi.\n\
-    - Admin tidak diizinkan melakukan penjualan atau checkout.\n\nToken berlaku 900 detik. Logout mencabut token.\n\
-    Tanpa token atau token tidak valid menghasilkan 401.\nRole tanpa izin menghasilkan 403.\n\nKatalog demo memakai\
-    \ 10 produk dari ekspor Shopee.\nNama, variasi, dan harga mengikuti sumber; angka stok bertanda\nstok_simulasi\
-    \ adalah stok demo, bukan persediaan nyata mitra.\n\nCheckout memproses seluruh isi keranjang dalam satu transaksi\
-    \ database.\nJika satu produk gagal, seluruh checkout dibatalkan.\nGunakan operation_id baru untuk checkout\
-    \ baru.\nGunakan ID dan isi yang sama ketika mengulang checkout.\n\nInventory menyimpan perubahan stok, ledger,\
-    \ dan Outbox.\nRelay mengirim event ke RabbitMQ; Reporting mencatat penjualan.\nSetiap produk checkout menjadi\
-    \ satu baris jurnal Reporting.\nReporting menggunakan server localhost:8001/api.\nImpor pesanan marketplace\
-    \ otomatis dan adapter TikTok belum dibuat.\n\nContoh stok dan waktu pada dokumentasi bukan keadaan database\
-    \ terkini.\n\n\nPembaruan 14 Desember 2026: checkout dan event membawa asal channel; laporan admin memisahkan\
-    \ Penjualan Langsung (POS), Shopee dan TikTok. Metadata lama yang tidak diketahui tidak ditebak sebagai POS."
+  description: 'API Inventory Rantau.an Hijab untuk proyek akhir tiga layanan.
+
+    Login melalui POST /v1/auth/login, salin access_token, lalu klik Authorize dan
+    tempel token tanpa kata Bearer.
+
+    Kasir membaca produk dan melakukan checkout. Admin mengelola produk, restok dan
+    laporan; admin tidak boleh checkout.
+
+    Token berlaku 900 detik. Tanpa token menghasilkan 401; role tanpa izin menghasilkan
+    403.
+
+    Checkout menyimpan stok dan Outbox secara atomik. Relay mengirim event melalui
+    RabbitMQ ke Reporting.
+
+    Penjualan langsung berasal dari POS; pesanan simulasi Shopee/TikTok diterima melalui
+    Channel port 8002.
+
+    Channel belum terhubung ke API marketplace asli. Stok demo bukan persediaan nyata
+    mitra.
+
+    Pilih definisi Reporting atau Channel di bagian atas untuk melihat API layanan
+    tersebut.'
   contact:
     name: RENR Project
 servers:
@@ -43,8 +50,8 @@ paths:
       - name: limit
         in: query
         required: false
-        description: 'Opsional. Integer 1–100. Tanpa parameter: semua produk. Ini batas jumlah hasil, bukan endpoint
-          baru.'
+        description: 'Opsional. Integer 1–100. Tanpa parameter: semua produk. Ini
+          batas jumlah hasil, bukan endpoint baru.'
         schema:
           type: integer
           minimum: 1
@@ -104,8 +111,8 @@ paths:
       - Produk
       operationId: tambahProduk
       summary: Membuat produk internal
-      description: Khusus admin. Membuat produk dengan SKU unik. Nama maksimal 255 karakter. Stok awal default 0.
-        Kasir mendapat 403.
+      description: Khusus admin. Membuat produk dengan SKU unik. Nama maksimal 255
+        karakter. Stok awal default 0. Kasir mendapat 403.
       requestBody:
         required: true
         content:
@@ -171,8 +178,8 @@ paths:
       - name: sku
         in: path
         required: true
-        description: 'Wajib: SKU internal produk yang tersimpan. Contoh HJB-001. Ini parameter path, bukan endpoint
-          terpisah.'
+        description: 'Wajib: SKU internal produk yang tersimpan. Contoh HJB-001. Ini
+          parameter path, bukan endpoint terpisah.'
         schema:
           type: string
         examples:
@@ -217,8 +224,8 @@ paths:
       - Produk
       summary: Edit nama, warna/ukuran dan harga produk (admin)
       operationId: ubahProduk
-      description: Khusus admin. SKU dan stok tidak diubah. Produk nonaktif tidak tampil di katalog dan tidak dapat
-        dijual. Riwayat transaksi tetap tersimpan.
+      description: Khusus admin. SKU dan stok tidak diubah. Produk nonaktif tidak
+        tampil di katalog dan tidak dapat dijual. Riwayat transaksi tetap tersimpan.
       parameters:
       - name: sku
         in: path
@@ -268,8 +275,8 @@ paths:
       - Produk
       summary: Nonaktifkan produk tanpa menghapus riwayat (admin)
       operationId: nonaktifkanProduk
-      description: Khusus admin. SKU dan stok tidak diubah. Produk nonaktif tidak tampil di katalog dan tidak dapat
-        dijual. Riwayat transaksi tetap tersimpan.
+      description: Khusus admin. SKU dan stok tidak diubah. Produk nonaktif tidak
+        tampil di katalog dan tidak dapat dijual. Riwayat transaksi tetap tersimpan.
       parameters:
       - name: sku
         in: path
@@ -292,14 +299,15 @@ paths:
       - Produk
       operationId: sesuaikanStok
       summary: Penjualan / restok / koreksi, retry dan konflik stok
-      description: Admin hanya boleh restok atau koreksi. Kasir hanya boleh penjualan. Untuk beberapa produk gunakan
-        POST /v1/checkout. Operation_id sama dan isi sama mengembalikan hasil sebelumnya.
+      description: Admin hanya boleh restok atau koreksi. Kasir hanya boleh penjualan.
+        Untuk beberapa produk gunakan POST /v1/checkout. Operation_id sama dan isi
+        sama mengembalikan hasil sebelumnya.
       parameters:
       - name: sku
         in: path
         required: true
-        description: 'Wajib: SKU internal produk yang tersimpan. Contoh HJB-001. Ini parameter path, bukan endpoint
-          terpisah.'
+        description: 'Wajib: SKU internal produk yang tersimpan. Contoh HJB-001. Ini
+          parameter path, bukan endpoint terpisah.'
         schema:
           type: string
         examples:
@@ -357,7 +365,8 @@ paths:
                 sku:
                   $ref: '#/components/examples/StokSkuTidakAda'
         '409':
-          description: Stok tidak cukup atau operation_id digunakan dengan payload berbeda
+          description: Stok tidak cukup atau operation_id digunakan dengan payload
+            berbeda
           content:
             application/problem+json:
               schema:
@@ -473,9 +482,10 @@ paths:
       - Checkout
       operationId: checkoutKeranjang
       summary: Checkout beberapa produk sekaligus
-      description: Khusus kasir. Admin mendapat 403. Harga dihitung dari database. Seluruh perubahan stok, ledger,
-        Outbox, dan checkout disimpan atomik. Jika satu item gagal, seluruh checkout dibatalkan. Retry dengan ID
-        dan isi sama tidak memotong stok lagi.
+      description: Khusus kasir. Admin mendapat 403. Harga dihitung dari database.
+        Seluruh perubahan stok, ledger, Outbox, dan checkout disimpan atomik. Jika
+        satu item gagal, seluruh checkout dibatalkan. Retry dengan ID dan isi sama
+        tidak memotong stok lagi.
       requestBody:
         required: true
         content:
@@ -518,8 +528,8 @@ paths:
       - Reporting
       operationId: daftarTransaksiReporting
       summary: Buku transaksi penjualan
-      description: Khusus admin. Kasir mendapat 403. Filter tanggal memakai WIB. Setiap produk checkout menjadi
-        satu baris jurnal.
+      description: Khusus admin. Kasir mendapat 403. Filter tanggal memakai WIB. Setiap
+        produk checkout menjadi satu baris jurnal.
       parameters:
       - name: dari
         in: query
@@ -584,9 +594,10 @@ paths:
                         example: Asia/Jakarta
                       per_channel:
                         type: array
-                        description: Ringkasan mengikuti seluruh filter. Jumlah pesanan dihitung dari checkout_id,
-                          baris item dari jurnal, dan unit dari jumlah. Jumlah pesanan legacy null karena tidak
-                          dapat ditentukan.
+                        description: Ringkasan mengikuti seluruh filter. Jumlah pesanan
+                          dihitung dari checkout_id, baris item dari jurnal, dan unit
+                          dari jumlah. Jumlah pesanan legacy null karena tidak dapat
+                          ditentukan.
                         items:
                           type: object
                           properties:
@@ -624,7 +635,8 @@ paths:
       - Reporting
       operationId: detailTransaksiReporting
       summary: Detail satu baris penjualan
-      description: Khusus admin. Gunakan operation_id item, bukan operation_id checkout utama.
+      description: Khusus admin. Gunakan operation_id item, bukan operation_id checkout
+        utama.
       parameters:
       - name: operationId
         in: path
@@ -663,8 +675,8 @@ components:
       properties:
         sku:
           type: string
-          description: SKU internal, bukan kode marketplace. Pembuatan wajib format ABC-123 dan unik. Mapping marketplace
-            belum dibuat.
+          description: SKU internal, bukan kode marketplace. Pembuatan wajib format
+            ABC-123 dan unik. Mapping marketplace belum dibuat.
           example: HJB-001
         nama:
           type: string
@@ -705,8 +717,8 @@ components:
         sku:
           type: string
           pattern: ^[A-Z]{3}-[0-9]{3}$
-          description: SKU internal, bukan kode marketplace. Pembuatan wajib format ABC-123 dan unik. Mapping marketplace
-            belum dibuat.
+          description: SKU internal, bukan kode marketplace. Pembuatan wajib format
+            ABC-123 dan unik. Mapping marketplace belum dibuat.
           example: HJB-001
         nama:
           type: string
@@ -793,15 +805,16 @@ components:
         operation_id:
           type: string
           format: uuid
-          description: UUID satu operasi. Baru untuk operasi baru, tetap saat retry. Hash mencakup SKU, perubahan
-            dan alasan.
+          description: UUID satu operasi. Baru untuk operasi baru, tetap saat retry.
+            Hash mencakup SKU, perubahan dan alasan.
           example: 11111111-1111-4111-8111-111111111111
         perubahan:
           type: integer
           not:
             const: 0
           example: -2
-          description: Integer nonnol. Penjualan <= -1, restok >= 1, koreksi kedua arah dengan stok akhir >= 0.
+          description: Integer nonnol. Penjualan <= -1, restok >= 1, koreksi kedua
+            arah dengan stok akhir >= 0.
         alasan:
           type: string
           enum:
@@ -809,8 +822,8 @@ components:
           - restok
           - koreksi
           example: penjualan
-          description: Penjualan menghasilkan jurnal penjualan; restok/koreksi mengubah stok tetapi tidak dicatat
-            sebagai penjualan oleh Reporting.
+          description: Penjualan menghasilkan jurnal penjualan; restok/koreksi mengubah
+            stok tetapi tidak dicatat sebagai penjualan oleh Reporting.
     Pengguna:
       type: object
       properties:
@@ -903,18 +916,20 @@ components:
           - web
           - shopee
           - tiktok
-          description: web berarti Penjualan Langsung (POS). Shopee/TikTok adalah simulasi channel internal, bukan
-            koneksi API platform.
+          description: web berarti Penjualan Langsung (POS). Shopee/TikTok adalah
+            simulasi channel internal, bukan koneksi API platform.
           default: web
         channel_reference: &id009
           type:
           - string
           - 'null'
           maxLength: 64
-          description: Nomor pesanan sumber. Wajib untuk checkout shopee/tiktok; POS boleh null.
-      description: Checkout atomik dan idempoten. Bila channel tidak dikirim, sumber adalah Penjualan Langsung (web/POS).
-        Nomor channel_reference wajib jika channel shopee atau tiktok. Mengganti channel/reference dengan operation_id
-        lama ditolak 409.
+          description: Nomor pesanan sumber. Wajib untuk checkout shopee/tiktok; POS
+            boleh null.
+      description: Checkout atomik dan idempoten. Bila channel tidak dikirim, sumber
+        adalah Penjualan Langsung (web/POS). Nomor channel_reference wajib jika channel
+        shopee atau tiktok. Mengganti channel/reference dengan operation_id lama ditolak
+        409.
     ItemCheckout:
       type: object
       properties:
@@ -956,8 +971,8 @@ components:
             channel:
               type: string
               enum: *id008
-              description: web berarti Penjualan Langsung (POS). Shopee/TikTok adalah simulasi channel internal,
-                bukan koneksi API platform.
+              description: web berarti Penjualan Langsung (POS). Shopee/TikTok adalah
+                simulasi channel internal, bukan koneksi API platform.
             channel_reference: *id009
     TransaksiReporting:
       type: object
@@ -1137,7 +1152,8 @@ components:
         operation_id: 66000000-0000-4000-8000-000000000001
         perubahan: -2
         alasan: penjualan
-      description: Ganti UUID untuk penjualan baru. Pertahankan UUID dan isi saat retry.
+      description: Ganti UUID untuk penjualan baru. Pertahankan UUID dan isi saat
+        retry.
     Restok:
       summary: Restok +5
       value:

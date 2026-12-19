@@ -18,13 +18,13 @@ function showUser(){
   $('logout').hidden=false;$('login-panel').hidden=true;$('workspace').hidden=false;$('order-panel').hidden=user.role!=='kasir';
   $('history-scope').textContent=(user.role==='admin'?'Semua akun':'Pesanan milik akun Anda')+' · channel terpilih · maksimal 100 pesanan terbaru.';
 }
-async function loadProducts(){const result=await api('/products');products=result.data;$('product').replaceChildren(new Option('Pilih SKU — nama produk',''));for(const product of products){$('product').add(new Option(product.sku+' — '+product.nama+' · stok '+product.stok,product.sku));}}
+async function loadProducts(){const result=await api('/products');products=result.data;renderProductGrid();$('product').replaceChildren(new Option('Pilih SKU — nama produk',''));for(const product of products){$('product').add(new Option(product.sku+' — '+product.nama+' · stok '+product.stok,product.sku));}}
 async function loadHistory(){const result=await api('/orders?channel='+channel);orders=result.data;renderHistory();}
 function renderCart(){
   $('cart-count').textContent=cart.reduce((n,i)=>n+i.jumlah,0)+' barang';
   $('submit').disabled=!cart.length;
 
-  $('cart').innerHTML=cart.length?cart.map(item=>{const p=products.find(p=>p.sku===item.sku);return `<div class="cart-item"><div><strong>${escapeHTML(p?.nama||item.sku)}</strong><small>${escapeHTML(item.sku)} · ${item.jumlah} × ${rupiah(p?.harga)}</small></div><button class="remove" data-remove="${escapeHTML(item.sku)}" type="button">Hapus</button></div>`;}).join(''):'<div class="empty-cart"><strong>Daftar pesanan masih kosong</strong><p>Pilih produk di atas, lalu klik Tambah ke daftar.</p></div>';
+  $('cart').innerHTML=cart.length?cart.map(item=>{const p=products.find(p=>p.sku===item.sku);return `<div class="cart-item"><div><strong>${escapeHTML(p?.nama||item.sku)}</strong><small>${escapeHTML(item.sku)} · ${rupiah(p?.harga)} / barang</small><div class="qty-buttons"><button type="button" data-delta="-1" data-sku="${escapeHTML(item.sku)}" aria-label="Kurangi ${escapeHTML(item.sku)}">−</button><strong>${item.jumlah}</strong><button type="button" data-delta="1" data-sku="${escapeHTML(item.sku)}" aria-label="Tambah ${escapeHTML(item.sku)}">+</button></div></div><button class="remove" data-remove="${escapeHTML(item.sku)}" type="button">Hapus</button></div>`;}).join(''):'<div class="empty-cart"><strong>Daftar pesanan masih kosong</strong><p>Pilih produk di atas, lalu klik Tambah ke daftar.</p></div>';
   $('total').textContent=rupiah(cart.reduce((sum,item)=>sum+(products.find(p=>p.sku===item.sku)?.harga||0)*item.jumlah,0));
 }
 function setChannel(value){if(value===channel)return;if((cart.length||$('reference').value.trim())&&!confirm('Beralih marketplace akan mengosongkan isian pesanan yang belum dikirim. Lanjutkan?'))return;channel=value;for(const el of document.querySelectorAll('[data-channel]')){const active=el.dataset.channel===value;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active));el.querySelector('b').textContent=active?'✓':'';}$('channel-title').textContent='Pesanan '+labels[channel];$('reference').value='';$('receipt').hidden=true;cart=[];renderCart();$('report-result').hidden=true;loadHistory().catch(e=>notice(e.message));}
@@ -60,3 +60,11 @@ if(token){api('/auth/me').then(async result=>{user=result.data;showUser();await 
 
 $('generate-reference').addEventListener('click',()=>{const stamp=new Date().toISOString().replace(/\D/g,'').slice(0,14);$('reference').value=(channel==='shopee'?'SHP':'TT')+'-DEMO-'+stamp+'-'+crypto.randomUUID().slice(0,4);$('reference').focus();});
 $('product').addEventListener('change',()=>{const p=products.find(p=>p.sku===$('product').value);$('product-help').textContent=p?`${rupiah(p.harga)} per barang · Stok tersedia: ${p.stok}`:'Pilih produk untuk melihat harga dan stok.';});
+
+function renderProductGrid(){
+ const q=$('product-search').value.toLowerCase();const visible=products.filter(p=>(p.nama+' '+p.sku+' '+(p.variasi||'')).toLowerCase().includes(q));
+ $('product-grid').innerHTML=visible.length?visible.map(p=>`<button type="button" class="pick-card" data-pick="${escapeHTML(p.sku)}" ${p.stok<1?'disabled':''}><span class="pick-sku">${escapeHTML(p.sku)}</span><strong>${escapeHTML(p.nama)}</strong><small>${escapeHTML(p.variasi||'')}</small><span class="pick-bottom"><b>${rupiah(p.harga)}</b><span>Stok ${p.stok}</span></span><span class="pick-action">+ Tambah barang</span></button>`).join(''):'<p class="empty-cart">Produk tidak ditemukan. Coba nama atau SKU lain.</p>';
+}
+$('product-search').addEventListener('input',renderProductGrid);
+$('product-grid').addEventListener('click',e=>{const card=e.target.closest('[data-pick]');if(!card)return;$('product').value=card.dataset.pick;$('quantity').value='1';$('product').dispatchEvent(new Event('change'));$('add').click();});
+$('cart').addEventListener('click',e=>{const b=e.target.closest('[data-delta]');if(!b)return;const i=cart.find(i=>i.sku===b.dataset.sku);if(!i)return;i.jumlah=Math.max(1,Math.min(1000,i.jumlah+Number(b.dataset.delta)));renderCart();});

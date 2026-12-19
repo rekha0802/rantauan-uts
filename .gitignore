@@ -45,3 +45,7 @@
 /private/
 /owner-data/
 *.zip
+
+# Cadangan antarmuka dan kontrak sebelum revisi (lokal)
+/storage-ui-backups/
+/docs/swagger/inventory-source-before.yaml

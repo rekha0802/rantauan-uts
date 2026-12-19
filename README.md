@@ -1,20 +1,37 @@
 # Rantau.an Hijab — integrasi tiga layanan
 
 Proyek kelompok Integrasi Sistem dan Komputasi Awan, RNER Project.
-Dokumentasi diperbarui 14 Desember 2026.
+Dokumentasi diperbarui 20 Desember 2026.
+
+Panduan program terbaru: [Panduan penggunaan dan demo](docs/PANDUAN_TERBARU.md).
 
 Mulai dari [panduan Channel Service](channel-service/README.md) untuk alur tiga layanan.
 Setup Inventory dan Reporting tetap mengikuti [panduan CP2](docs/CHECKPOINT_2.md).
 Dokumen bukti CP1 tetap disimpan sebagai riwayat; tanggal dan hasilnya tidak dianggap pengujian ulang CP2.
 
+## Link aplikasi, Swagger, dan RabbitMQ
+
+Repository: [rekha0802/rantauan-uts](https://github.com/rekha0802/rantauan-uts).
+
+| Keperluan | Alamat setelah aplikasi dinyalakan |
+|---|---|
+| Login web Rantau.an | [Buka login](http://localhost:8000/login) |
+| Kasir / produk admin (sesuai role) | [Buka ruang kerja](http://localhost:8000/kasir) |
+| Buku transaksi admin | [Buka buku transaksi](http://localhost:8000/buku-transaksi) |
+| Channel simulasi Shopee dan TikTok | [Buka Channel](http://localhost:8002) |
+| Swagger: Inventory, Reporting, Channel | [Buka Swagger UI](http://localhost:8082) |
+| RabbitMQ Management | [Buka RabbitMQ](http://localhost:15673) |
+
+Alamat `localhost` dibuka di laptop yang menjalankan proyek. GitHub menyimpan kode dan panduan; GitHub tidak menjalankan aplikasi atau broker tersebut.
+
+Cara menyalakan seluruh komponen ada di [panduan terbaru](docs/PANDUAN_TERBARU.md). Swagger menggunakan [compose-swagger.yaml](compose-swagger.yaml) dan tiga [definisi API](docs/swagger). RabbitMQ, relay Outbox, dan consumer mengikuti Compose masing-masing layanan; akun RabbitMQ mengikuti konfigurasi lokal, bukan akun GitHub.
+
 ## Tujuan dan ruang lingkup
 
-Rancangan sistem membantu menggabungkan data pesanan marketplace dengan
-pencatatan persediaan melalui impor file manual. Shopee dan TikTok Shop
-direncanakan memiliki adapter masing-masing menuju format internal yang sama.
+Sistem menyatukan pesanan simulasi marketplace dan penjualan langsung pada stok Inventory yang sama. File ekspor dipakai untuk menyiapkan katalog, bukan sebagai bukti koneksi API marketplace asli. Integrasi aplikasi yang berjalan adalah REST Channel ke Inventory dan pesan RabbitMQ dari Inventory ke Reporting.
 
 Saat ini **Channel, Inventory dan Reporting sudah berjalan**. Channel menangani pesanan simulasi
-Shopee, TikTok Shop dan Web Rantauan melalui API Inventory. Fitur yang tersedia termasuk login JWT, role admin/kasir,
+Shopee dan TikTok Shop melalui API Inventory. Pembelian langsung (POS) dicatat di web Inventory; API channel web hanya dipertahankan untuk kompatibilitas. Fitur yang tersedia termasuk login JWT, role admin/kasir,
 UI kasir dengan keranjang, pengelolaan produk dan stok, serta buku transaksi admin.
 Import Service masih direncanakan. Tidak ada integrasi langsung API marketplace atau pembaruan
 stok Seller Center secara otomatis.

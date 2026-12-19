@@ -217,7 +217,9 @@
                 edit.type = deactivate.type = 'button';
                 edit.addEventListener('click', () => openProductEditor(product));
                 deactivate.addEventListener('click', () => deactivateProduct(product, deactivate));
-                actions.append(edit, deactivate);
+                const restock = element('button', 'restock-action', '+ Restok');
+                restock.type='button';restock.addEventListener('click',()=>{byId('restock-sku').value=product.sku;byId('restock-product-name').textContent=product.sku+' — '+product.nama+' · Stok saat ini '+product.stok;byId('restock-qty').value='1';byId('restock-dialog').showModal();});
+                actions.append(restock, edit, deactivate);
                 card.append(button, actions);
                 list.append(card);
             } else {
@@ -532,7 +534,7 @@
                 }),
             });
 
-            form.reset();
+            form.reset();byId('add-product-dialog').close();
             await refreshAfterWrite('Produk berhasil ditambahkan.');
         } catch (error) {
             notify(error.message);
@@ -541,7 +543,10 @@
         }
     });
 
+    byId('open-add-product').addEventListener('click',()=>byId('add-product-dialog').showModal());
+    byId('close-add-product').addEventListener('click',()=>byId('add-product-dialog').close());
     let restockPending = null;
+    byId('close-restock').addEventListener('click',()=>byId('restock-dialog').close());
 
     byId('restock-form').addEventListener('submit', async event => {
         event.preventDefault();
@@ -573,6 +578,7 @@
             );
 
             restockPending = null;
+            byId('restock-dialog').close();
             byId('restock-form').reset();
             byId('restock-qty').value = '';
             await refreshAfterWrite('Restok berhasil disimpan.');
@@ -678,6 +684,7 @@
 
             canCheckout = user.role === 'kasir';
             canManage = user.role === 'admin';
+            byId('open-add-product').hidden=!canManage;
 
             document.body.classList.toggle(
                 'admin-mode',

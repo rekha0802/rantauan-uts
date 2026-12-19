@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Buku transaksi — Rantau.an Hijab</title>
-    <link rel="icon" href="/brand/rantauan-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/brand/workspace.css?v=20261129">
+    <link rel="icon" href="/brand/rantauan-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/brand/workspace.css?v=20261220">
 </head>
 <body>
     @include('partials.sidebar')<div class="workspace"><header class="topbar"><span class="breadcrumb">Ruang kerja <strong>/ Buku transaksi</strong></span><span class="store-status">Rantau.an Hijab</span></header><main class="page-content">
@@ -13,11 +13,11 @@
         <div id="notice" class="notice" role="alert" aria-live="polite" hidden></div>
         <div id="ledger" hidden>
             <section class="panel" aria-label="Filter transaksi">
-                <form id="filters" class="filters">
+                <div class="channel-tabs" role="group" aria-label="Asal penjualan"><button type="button" data-source="" aria-pressed="true">Semua penjualan</button><button type="button" data-source="web" aria-pressed="false">POS / langsung</button><button type="button" data-source="shopee" aria-pressed="false">Shopee</button><button type="button" data-source="tiktok" aria-pressed="false">TikTok Shop</button><button type="button" data-source="legacy" aria-pressed="false">Data lama</button></div><form id="filters" class="filters">
                     <label for="from">Dari tanggal<input id="from" type="date" name="dari"></label>
                     <label for="until">Sampai tanggal<input id="until" type="date" name="sampai"></label>
                     <label for="sku">SKU<input id="sku" name="sku" pattern="[A-Z]{3}-[0-9]{3}" placeholder="HJB-001"></label>
-                    <label for="channel">Asal penjualan<select id="channel" name="channel"><option value="">Semua channel</option><option value="web">Penjualan Langsung (POS)</option><option value="shopee">Shopee</option><option value="tiktok">TikTok Shop</option><option value="legacy">Data lama tanpa penanda</option></select></label>
+                    <input id="channel" name="channel" type="hidden" value="">
                     <button type="submit">Terapkan filter</button>
                     <button id="reset" type="button" class="secondary">Reset</button>
                 </form>
@@ -144,9 +144,10 @@
             } catch (error) { byId('detail-error').textContent=error instanceof TypeError ? 'Tidak dapat menghubungi Reporting. Tutup lalu coba lagi.' : error.message; }
         }
 
+        document.querySelectorAll('[data-source]').forEach(b=>b.addEventListener('click',()=>{byId('channel').value=b.dataset.source;document.querySelectorAll('[data-source]').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));page=1;load();}));
         byId('close-detail').addEventListener('click', () => byId('detail-dialog').close());
         byId('filters').addEventListener('submit', event => { event.preventDefault(); page=1; load(); });
-        byId('reset').addEventListener('click', () => { HTMLFormElement.prototype.reset.call(byId('filters')); byId('channel').value=''; page=1; load(); });
+        byId('reset').addEventListener('click', () => { HTMLFormElement.prototype.reset.call(byId('filters')); byId('channel').value='';document.querySelectorAll('[data-source]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.source===''))); page=1; load(); });
         byId('refresh').addEventListener('click', load);
         byId('previous').addEventListener('click', () => { if (page > 1) { page--; load(); } });
         byId('next').addEventListener('click', () => { if (page < lastPage) { page++; load(); } });

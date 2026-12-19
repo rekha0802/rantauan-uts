@@ -8,7 +8,7 @@ Layanan aplikasi ketiga untuk menerima pesanan marketplace **Shopee dan TikTok S
 - Channel menyimpan channel, nomor pesanan sumber, pemilik, daftar item, status penerusan, ID checkout dan respons Inventory. Tidak menyimpan password atau JWT.
 - Inventory tetap pemilik produk, harga dan stok. Channel memanggil REST Inventory, tanpa membaca database Inventory secara langsung.
 - Inventory menerbitkan Outbox melalui RabbitMQ; Reporting mencatat jurnal pada database sendiri.
-- Metadata asal pesanan ikut disimpan pada checkout Inventory dan jurnal Reporting melalui field event opsional `channel`, `channel_reference`, dan `checkout_id`. Admin port 8000 dapat memfilter POS, Shopee, TikTok serta membaca ringkasan per asal. Tombol **Cek Reporting** tetap menelusuri operation_id item.
+- Metadata asal pesanan ikut disimpan pada checkout Inventory dan jurnal Reporting melalui field event opsional `channel`, `channel_reference`, dan `checkout_id`. Admin port 8000 dapat memfilter POS, Shopee, TikTok serta membaca ringkasan per asal. Tombol **Cek laporan** tetap menelusuri operation_id item.
 - Tiga channel adalah tiga pilihan asal pesanan dalam **satu layanan Channel**, bukan tiga layanan tambahan.
 
 ## Menjalankan
@@ -49,12 +49,12 @@ cd ~/rantauan-uts/reporting-service
 ## Alur demo
 
 1. Login kasir di port 8002, pilih Shopee atau TikTok Shop. Untuk pembeli yang datang ke rumah/toko, gunakan tautan Penjualan Langsung (POS).
-2. Masukkan nomor pesanan baru dan pilih SKU–nama produk dari katalog Inventory. Tambahkan satu atau beberapa item.
+2. Masukkan nomor pesanan baru, atau gunakan **Buat nomor demo** untuk latihan. Cari nama/variasi/SKU dan klik kartu produk untuk menambah barang. Kontrol +/− mengubah jumlah; Hapus membatalkan pilihan.
 3. Kirim pesanan. Channel menyimpan status menunggu beserta UUID sebelum menghubungi Inventory.
 4. Inventory memvalidasi JWT/role dan seluruh stok, lalu mengurangi stok secara atomik serta mencatat checkout, operasi dan Outbox.
 5. Channel menyimpan hasil berhasil atau ditolak. Jika koneksi terputus, status menunggu dapat dikirim ulang memakai UUID yang sama. Jangan memakai nomor baru untuk retry.
 6. Relay dan RabbitMQ mengantar event ke consumer Reporting.
-7. Login admin pada Channel, pilih channel terkait, lalu klik **Cek Reporting**. Hasil hanya menyatakan lengkap bila semua item benar-benar ditemukan lewat API Reporting. Jika belum tercatat, tunggu relay/consumer dan periksa ulang.
+7. Login admin pada Channel, pilih channel terkait, lalu klik **Cek laporan**. Hasil hanya menyatakan lengkap bila semua item benar-benar ditemukan lewat API Reporting. Jika belum tercatat, tunggu relay/consumer dan periksa ulang.
 8. Buka web admin Inventory pada port 8000 untuk menunjukkan stok serta buku transaksi.
 
 Kasir hanya melihat pesanan miliknya dan dapat mengirim/retry. Admin melihat seluruh pesanan dan memeriksa jurnal, tetapi tidak dapat membuat checkout. Mengakses API tanpa token menghasilkan 401; hak yang tidak sesuai menghasilkan 403.

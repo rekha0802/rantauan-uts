@@ -1,0 +1,18 @@
+services:
+  swagger:
+    image: swaggerapi/swagger-ui
+    container_name: rantauan-swagger
+    ports:
+    - 8082:8080
+    volumes:
+    - ./docs/swagger:/spec:ro
+    - ./docs/swagger/inventory.json:/usr/share/nginx/html/inventory.json:ro
+    - ./docs/swagger/reporting.json:/usr/share/nginx/html/reporting.json:ro
+    - ./docs/swagger/channel.json:/usr/share/nginx/html/channel.json:ro
+    environment:
+      URLS: '[{"url": "/inventory.json", "name": "1. Inventory - produk, stok, checkout"},
+        {"url": "/reporting.json", "name": "2. Reporting - buku transaksi admin"},
+        {"url": "/channel.json", "name": "3. Channel - simulasi Shopee dan TikTok"}]'
+      URLS_PRIMARY_NAME: 1. Inventory - produk, stok, checkout
+      VALIDATOR_URL: none
+    restart: unless-stopped
